@@ -10,13 +10,14 @@
     "Manitoba",
     "history"
   ],
-  "icon": "droplets",
+  "icon": "map-pin",
   "url": "/waternotice/",
   "source": "https://github.com/jsdyer/waternotice",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
+    "cadence": "Daily source checks and retained captures",
     "detail": "Dated Saskatchewan WSA/Environment advisories and Manitoba public-system boil-water records; retained captures and original advisory terms."
   }
 }
