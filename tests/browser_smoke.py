@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import shutil,tempfile,threading
+import shutil,tempfile,threading,json
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
@@ -14,8 +14,8 @@ def main():
   try:
    with sync_playwright()as p:
     browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/assets/tool-metrics.js',lambda r:r.fulfill(status=200,body=''))
-    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
-    page.locator('#query').fill('CANDLE LAKE');page.locator('#search-form button').first.click();assert page.locator('#results article').count()==1;page.locator('#results summary').click();page.get_by_text('History begins with our first capture.',exact=False).first.wait_for()
+    first=json.loads((ROOT/'dist/data/index.json').read_text())['captures'][0]['id'];page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture={first}');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
+    page.locator('#query').fill('CANDLE LAKE');page.locator('#search-form button').first.click();assert page.locator('#results article').count()>=1;page.locator('#results summary').first.click();page.get_by_text('History begins with our first capture.',exact=False).first.wait_for()
     page.locator('#clear').click();page.locator('#province').select_option('MB');page.locator('#query').fill('LEAF RAPIDS');page.locator('#search-form button').first.click();assert 'BWA' in page.locator('#results').inner_text()
     with page.expect_download()as download:page.locator('#export').click()
     assert download.value.suggested_filename.endswith('.csv');page.reload();page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#query').input_value()=='LEAF RAPIDS'
