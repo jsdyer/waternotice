@@ -1,7 +1,3 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
-}
+export function select(rows,{province='',query='',kind=''}={}){const q=query.trim().toLocaleLowerCase();return rows.filter(r=>(!province||r.province===province)&&(!kind||r.kind===kind)&&(!q||[r.name,r.title,r.reason,r.region,r.scope].join(' ').toLocaleLowerCase().includes(q)))}
+export function observations(id,captures){return captures.map(c=>({retrieved_at:c.retrieved_at,present:c.records.some(r=>r.id===id),label:c.records.some(r=>r.id===id)?'Listed in captured source':'Not found in this capture — lifting not confirmed'}))}
+export function csv(rows){const fields=['province','name','kind','issued','title','reason','scope','url'];const cell=v=>'"'+String(v??'').replace(/^\s*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"';return '\ufeff'+[fields,...rows.map(r=>fields.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n')}

@@ -61,3 +61,5 @@
   the application name on the page. Retain the build-time search metadata helper,
   choose an accurate app category, and derive any Dataset metadata from real inputs.
   Never substitute a build timestamp for a source edition or fabricate ratings.
+
+- Push requested changes with both author and committer `911357+jsdyer@users.noreply.github.com`. No ZIP handoff. Preserve valid GitHub authorization. Keep bot noreply identities.

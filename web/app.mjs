@@ -1,40 +1,10 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
-    }
-  });
-}
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+import{select,observations,csv}from'./model.mjs';
+const $=s=>document.querySelector(s),el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n},cache=new Map();let index,config,current,shown=[];
+async function get(url){const r=await fetch(url);if(!r.ok)throw Error('Saved source data could not be loaded. Use the official source links below.');return r.json()}
+async function capture(id){if(!cache.has(id))cache.set(id,await get('./data/captures/'+id+'.json'));return cache.get(id)}
+function choices(selector,items,selected,all){const n=$(selector);n.replaceChildren();if(all)n.append(new Option(all,''));for(const [value,text]of items)n.append(new Option(text,value));n.value=items.some(([v])=>v===selected)?selected:''}
+function render(){shown=select(current.records,{province:$('#province').value,query:$('#query').value,kind:$('#kind').value});const out=$('#results');out.replaceChildren();$('#status').textContent=`${shown.length} matching records in the capture retrieved ${current.retrieved_at}. This is a saved source listing, not a real-time safety status.`;if(!shown.length)out.append(el('p','No matching record within these sources and filters. This does not mean your water is safe or that no advisory exists. Check your supplier and health authority.'));
+for(const r of shown){const a=el('article');a.className='record';a.append(el('h3',r.name),el('p',r.province+' · '+r.kind+' · Issued '+r.issued),el('p',r.title),el('p',r.reason),el('p','Source scope: '+r.scope));const source=current.sources.find(s=>s.id===r.source_id);a.append(el('p','Source edition: '+source.edition));if(r.region)a.append(el('p',r.region+' · '+r.operating_period));if(r.source_timeframe)a.append(el('p','Source resolution category: '+r.source_timeframe+' (not a promised end date)'));const link=el('a','Open the official source ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';a.append(link);const details=el('details'),summary=el('summary','Capture history for this record');details.append(summary);let loaded=false;details.ontoggle=async()=>{if(!details.open||loaded)return;loaded=true;try{const list=el('ul');for(const entry of index.captures){const c=await capture(entry.id),v=observations(r.id,[c])[0];list.append(el('li',v.retrieved_at+' · '+v.label))}details.append(list,el('p','History begins with our first capture. Disappearance does not establish that an advisory was lifted; ask the issuing authority.'))}catch(e){details.append(el('p',e.message));loaded=false}};a.append(details);out.append(a)}
+const p=new URLSearchParams({province:$('#province').value,q:$('#query').value,capture:$('#capture').value,kind:$('#kind').value});history.replaceState(null,'','?'+p);$('#sources-live').replaceChildren();for(const s of current.sources){const a=el('article');a.append(el('h3',s.title),el('p','Edition: '+s.edition),el('p',s.scope),el('p',s.licence));$('#sources-live').append(a)}}
+$('#search-form').onsubmit=e=>{e.preventDefault();render()};$('#province').onchange=render;$('#kind').onchange=render;$('#capture').onchange=async()=>{try{current=await capture($('#capture').value);render()}catch(e){$('#status').textContent=e.message}};$('#clear').onclick=()=>{$('#query').value='';$('#province').value='';$('#kind').value='';render()};$('#export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([csv(shown)],{type:'text/csv;charset=utf-8'}));a.download='water-advisories-'+current.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share-status').textContent='Selection link copied.'}catch{$('#share-status').textContent='Copy the URL from your address bar.'}};
+try{[index,config]=await Promise.all([get('./data/index.json'),get('./config.json')]);const p=new URLSearchParams(location.search);const chosen=index.captures.some(c=>c.id===p.get('capture'))?p.get('capture'):index.latest;current=await capture(chosen);choices('#capture',index.captures.toReversed().map(c=>[c.id,c.retrieved_at+' · '+c.count+' records']),chosen);choices('#province',[['SK','Saskatchewan — WSA / Environment'],['MB','Manitoba — public-system BWA']],p.get('province')??config.default_province,'Both captured provinces');choices('#kind',[...new Set(current.records.map(r=>r.kind))].sort().map(k=>[k,k]),p.get('kind')||'','All captured types');$('#query').value=p.get('q')??config.default_query;render()}catch(e){$('#status').textContent=e.message}
