@@ -3,13 +3,14 @@
 [Open the tool](https://coolcode.ca/waternotice/).
 
 <!-- coolcode:guide -->
-Search dated drinking-water advisories by community, system, reason or province. Starts with Saskatchewan WSA/Environment-regulated systems and Manitoba public-system boil-water advisories. Every result names its issue date, source edition and coverage; absence never means all clear. Change the saved capture, inspect each record's presence history, export filtered CSV, or share a reproducible selection. Eight community pages publish actual records and retained capture histories. Use the issuing authority for current instructions.
+Search dated drinking-water advisories by community, system, reason or province. Starts with Saskatchewan WSA/Environment-regulated systems and Manitoba public-system boil-water advisories. Every result names its issue date, source edition and coverage; absence never means all clear. Change the saved capture, inspect each record's presence history, export filtered CSV, or share a reproducible selection. The separate First Nations directory links systems and communities to the ISC map and displays its issue, long-term and lifted dates. Eight provincial community pages publish actual records and retained capture histories. Use the issuing authority for current instructions.
 <!-- /coolcode:guide -->
 
 ## Data and boundaries
 
 - Saskatchewan: [WSA/Environment active PDF](https://waterquality.saskatchewan.ca/GoCReports/EnvActive.pdf), PDWA and EBWO in the original terminology. SHA-regulated lists and unlisted private wells are outside coverage. © Government of Saskatchewan, accurate non-commercial reproduction under [its copyright terms](https://www.saskatchewan.ca/Copyright). Revisit permission before any commercial reuse.
 - Manitoba: [Current_BWAPWS](https://services.arcgis.com/mMUesHYPkXjaFGfS/arcgis/rest/services/Current_BWAPWS/FeatureServer/0), under the [Manitoba Open Data Licence](https://www.gov.mb.ca/legal/copyright.html). Only public-system BWA records; avoidance advisories, semi-public systems and private wells need separate sources. Map service edit date is shown as source edition, not proof that every advisory was rechecked then.
+- Indigenous Services Canada: the [official map](https://isc.gc.ca/eng/1620925418298/1620925434679) reports active and lifted long-term advisories on ISC-supported public systems on reserves. The map dataset provides its own generation date. The page assigns the publisher’s active/lifted classification and reports initial, long-term and lifted dates independently. An empty date remains unknown. Shared community names or provincial boundaries do not identify the same system.
 - Newfoundland and Labrador is an official-source link, not imported coverage. Its current report downloads failed during implementation; historical open-data files were not substituted for a current advisory list.
 
 Records are public system notices, not personal medical information. No account, location, upload or browser history storage is required. Search runs in the browser. Selection links disclose the selected query and capture. The standard aggregate counter receives only the tool ID.
@@ -28,6 +29,7 @@ Python 3.12+, Node 24 and `pdftotext` (`poppler-utils`) are required for collect
 
 ```sh
 python3 scripts/refresh.py
+python3 scripts/isc.py
 python3 -m unittest discover -s tests -v
 node --test tests/*.test.mjs
 python3 scripts/build.py

@@ -1,14 +1,15 @@
 {
   "id": "waternotice",
   "title": "Water Notice",
-  "description": "Find dated drinking-water advisories in Saskatchewan and Manitoba, with original terminology, source records and capture histories.",
+  "description": "Search Saskatchewan and Manitoba water notices and browse active and lifted long-term advisories on ISC-supported public water systems on reserves.",
   "category": "places",
   "tags": [
     "water",
     "advisories",
     "Saskatchewan",
     "Manitoba",
-    "history"
+    "history",
+    "First Nations"
   ],
   "icon": "map-pin",
   "url": "/waternotice/",
@@ -18,6 +19,6 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Daily source checks and retained captures",
-    "detail": "Dated Saskatchewan WSA/Environment advisories and Manitoba public-system boil-water records; retained captures and original advisory terms."
+    "detail": "Provincial water notices retain their source histories. ISC-supported on-reserve systems have separate records with issue, long-term and confirmed lifting dates."
   }
 }

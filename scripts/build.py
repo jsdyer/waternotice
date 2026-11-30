@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from search_metadata import add_search_metadata
 from collection import build_collection
 from results import generate
+import isc
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -128,6 +129,7 @@ def build(root=ROOT):
             (directory / "index.html").write_text(body, encoding="utf-8")
         generate(stage,tool)
         build_collection(stage,tool)
+        isc.generate(stage,tool)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

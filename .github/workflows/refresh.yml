@@ -2,7 +2,7 @@ name: Refresh public dataset
 on:
   push:
     branches: [main]
-    paths: ['scripts/refresh.py', '.github/workflows/refresh.yml']
+    paths: ['scripts/refresh.py', 'scripts/isc.py', '.github/workflows/refresh.yml']
   schedule:
     - cron: '43 13 * * *'
   workflow_dispatch:
@@ -31,6 +31,7 @@ jobs:
           node-version: '24'
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: python3 scripts/refresh.py
+      - run: python3 scripts/isc.py
       - run: python3 -m unittest discover -s tests && node --test tests/*.test.mjs && python3 scripts/build.py
       - name: Save and publish the verified edition
         env:
