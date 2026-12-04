@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from search_metadata import add_search_metadata
 
 NL = 'https://www.gov.nl.ca/eccc/waterres/drinkingwater/advisories/'
-SOURCE_BY_PROVINCE = {'NL':'nl-listed','SK':'sk-wsa','MB':'mb-public-bwa'}
+SOURCE_BY_PROVINCE = {'NS':'ns-supplies','NB':'nb-orders','NL':'nl-listed','SK':'sk-wsa','MB':'mb-public-bwa'}
 
 
 def card(r):
@@ -55,7 +55,8 @@ def generate(stage,tool):
         retained=[r for r in saved['records'] if matches(r)]
         if not retained:
             raise ValueError('Guide never has source records: '+guide['slug'])
-        current=[r for r in retained if r['capture']==latest['id']]
+        current=sorted((r for r in retained if r['capture']==latest['id']),key=lambda r:r['issued'],reverse=True)
+        current.sort(key=lambda r:bool(r.get('lifted')))
         older=[r for r in retained if r['capture']!=latest['id']]
         folder=stage/'communities'/guide['slug']
         folder.mkdir(parents=True)
@@ -69,6 +70,11 @@ These are dated records. A lift applies only to the notice with that issue date.
             if guide.get('town'):
                 body+=f' · <a href="{h(guide["town"])}">Town updates</a>'
             body+='</p>'
+            body+='<p>Why might an older notice be missing? Newfoundland and Labrador posts a rolling 30-day lifting list. Our saved editions begin in December 2026. A short precautionary order lifted in July could have left both lists before our first capture.</p>'
+        elif guide['province']=='NS':
+            body+='<p>Check the named facility and supply. A match can be limited to one property. Search results include neighbouring places with the same words in their names.</p>'
+        elif guide['province']=='NB':
+            body+='<p>The latest lists include past orders from 2020 onward. Check the exact streets or system named. A blank Do Not Drink field gives no answer about that restriction.</p>'
         body+=f'''<p><a href="../../?{query}">Search this community and change the capture</a> · <a href="records.json">Download capture history</a></p>
 <h2>Latest saved lists · {h(latest['retrieved_at'][:10])} UTC</h2>'''
         body+='<div class="results">'+(''.join(card(r) for r in current) or '<p>No matching record in the latest capture. This does not establish clearance.</p>')+'</div>'
@@ -82,7 +88,7 @@ These are dated records. A lift applies only to the notice with that issue date.
         body+='</ul><p>History begins when we first collected this source. Earlier notices or short-lived changes may be missing.</p>'
         body+=sources(dict(sources=[s for s in latest['sources'] if s['id'].startswith(guide['province'].lower()+'-')]))
         body+='<p><a href="https://coolcode.ca/welllayers/">Well Layers</a> · <a href="https://coolcode.ca/inspectiontrail/">Inspection Trail</a> · <a href="https://coolcode.ca/field-notes/provincial-records-without-false-equivalence/">Reading provincial records</a></p>'
-        page='<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' · Water Notice</title><meta name="description" content="'+h(title+' with issue dates, original reasons and dated source history.')+'"><link rel="stylesheet" href="../../style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="waternotice"><header><a href="../../">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p data-coolcode-commitments>No account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'+body+'</main></body></html>'
+        page='<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' · Water Notice</title><meta name="description" content="'+h(title+' with issue dates, affected supplies and links to the provincial records.')+'"><link rel="stylesheet" href="../../style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="waternotice"><header><a href="../../">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p data-coolcode-commitments>No account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'+body+'</main></body></html>'
         (folder/'index.html').write_text(add_search_metadata(page,dict(tool,title=title,description=title+' with dated original source records.',url=route)))
         (folder/'records.json').write_text(json.dumps([dict(retrieved_at=c['retrieved_at'],sources=c['sources'],records=rows) for c,rows in history],ensure_ascii=False,indent=1)+'\n')
         urls.append('https://coolcode.ca'+route)

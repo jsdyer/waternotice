@@ -1,7 +1,7 @@
 {
   "id": "waternotice",
   "title": "Water Notice",
-  "description": "Find dated drinking water notices in Newfoundland and Labrador, Saskatchewan and Manitoba. Look up First Nations water system histories separately.",
+  "description": "Search drinking water notices in Nova Scotia, New Brunswick, Newfoundland and Labrador, Manitoba and Saskatchewan. Explore First Nations histories separately.",
   "category": "places",
   "tags": [
     "water",
@@ -14,7 +14,14 @@
     "Rocky Harbour",
     "Gros Morne",
     "boil water",
-    "Gull Pond"
+    "Gull Pond",
+    "Nova Scotia",
+    "New Brunswick",
+    "Alma",
+    "Ingonish",
+    "Fall River",
+    "boil orders",
+    "do not drink"
   ],
   "icon": "map-pin",
   "url": "/waternotice/",
@@ -24,6 +31,6 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Daily source checks and retained captures",
-    "detail": "Selected provincial lists include Newfoundland and Labrador boil notices and recent lifting dates. ISC reports long-term advisories on supported public systems on reserves separately."
+    "detail": "Five provincial lists cover selected supplies. Search New Brunswick past orders from 2020 and Nova Scotia facility notices. ISC reports long-term advisories on supported public systems on reserves separately."
   }
 }

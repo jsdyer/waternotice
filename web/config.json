@@ -62,6 +62,54 @@
       "query": "GRANITE HILLS",
       "slug": "granite-hills-manitoba",
       "title": "Granite Hills Estates water advisory records"
+    },
+    {
+      "province": "NB",
+      "query": "Alma",
+      "slug": "alma-new-brunswick",
+      "title": "Alma, New Brunswick · water orders and end dates"
+    },
+    {
+      "province": "NB",
+      "query": "Beresford",
+      "slug": "beresford-new-brunswick",
+      "title": "Beresford, New Brunswick · water orders and end dates"
+    },
+    {
+      "province": "NB",
+      "query": "Saint John",
+      "slug": "saint-john-new-brunswick",
+      "title": "Saint John, New Brunswick · water orders and end dates"
+    },
+    {
+      "province": "NB",
+      "query": "Kerr Estates",
+      "slug": "kerr-estates-new-brunswick",
+      "title": "Kerr Estates, New Brunswick · water orders and end dates"
+    },
+    {
+      "province": "NS",
+      "query": "Fall River",
+      "slug": "fall-river-nova-scotia",
+      "title": "Fall River, Nova Scotia · public supply boil advisories"
+    },
+    {
+      "province": "NS",
+      "query": "Ingonish",
+      "slug": "ingonish-nova-scotia",
+      "title": "Ingonish, Nova Scotia · public supply boil advisories"
+    },
+    {
+      "province": "NS",
+      "query": "Bridgewater",
+      "slug": "bridgewater-nova-scotia",
+      "title": "Bridgewater, Nova Scotia · public supply boil advisories"
+    },
+    {
+      "province": "NS",
+      "query": "Chester",
+      "slug": "chester-nova-scotia",
+      "title": "Chester, Nova Scotia · public supply boil advisories"
     }
   ]
 }

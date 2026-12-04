@@ -3,7 +3,7 @@ export function select(rows,{province='',query='',kind='',state=''}={}){
   const words=fold(query).split(' ');
   return rows.filter(r=>{
     if((province&&r.province!==province)||(kind&&r.kind!==kind)||(state&&state!==(r.lifted?'lifted':'listed')))return false;
-    const text=fold([r.name,r.title,r.reason,r.region,r.scope,r.supply,r.reason_code,r.issued,r.lifted].join(' '));
+    const text=fold([r.name,r.kind,r.title,r.reason,r.region,r.scope,r.supply,r.reason_code,r.issued,r.lifted].join(' '));
     return words.every(w=>text.includes(w));
   });
 }

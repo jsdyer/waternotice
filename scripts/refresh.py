@@ -2,9 +2,9 @@
 import datetime as dt,hashlib,json,re,subprocess,tempfile,urllib.request
 from pathlib import Path
 if __package__:
-    from . import newfoundland
+    from . import newfoundland, maritimes
 else:
-    import newfoundland
+    import newfoundland, maritimes
 ROOT=Path(__file__).resolve().parents[1]
 SK='https://waterquality.saskatchewan.ca/GoCReports/EnvActive.pdf'
 MB='https://services.arcgis.com/mMUesHYPkXjaFGfS/arcgis/rest/services/Current_BWAPWS/FeatureServer/0'
@@ -57,9 +57,11 @@ def main():
     sources=[dict(id='sk-wsa',title='Saskatchewan WSA / Environment active advisories',edition=edition,url=SK,scope='WSA / Environment regulated systems only. Saskatchewan Health Authority systems and unlisted private wells are outside this capture.',licence='© Government of Saskatchewan. Reproduced accurately for non-commercial use; https://www.saskatchewan.ca/Copyright',sha256=hashlib.sha256(pdf).hexdigest()),dict(id='mb-public-bwa',title='Manitoba public water systems: current BWA layer',edition=mb_edition,url=MB,scope='Public-system boil-water advisories only. Avoidance advisories, semi-public systems and private wells are outside this layer.',licence='Government of Manitoba — Manitoba Open Data Licence; https://www.gov.mb.ca/legal/copyright.html',sha256=hashlib.sha256(mb_raw).hexdigest())]
     nl, nl_sources = newfoundland.collect(fetch)
     sources.extend(nl_sources)
-    rows=sorted(sk+mb+nl,key=lambda r:(r['province'],r['name'],r['issued']));digest=hashlib.sha256(json.dumps([sources,rows],sort_keys=True).encode()).hexdigest()[:20];data=ROOT/'web/data';captures=data/'captures';captures.mkdir(parents=True,exist_ok=True)
+    atlantic, atlantic_sources = maritimes.collect(fetch)
+    sources.extend(atlantic_sources)
+    rows=sorted(sk+mb+nl+atlantic,key=lambda r:(r['province'],r['name'],r['issued']));digest=hashlib.sha256(json.dumps([sources,rows],sort_keys=True).encode()).hexdigest()[:20];data=ROOT/'web/data';captures=data/'captures';captures.mkdir(parents=True,exist_ok=True)
     path=captures/(digest+'.json');index_path=data/'index.json';index=json.loads(index_path.read_text())if index_path.exists()else{'captures':[]}
     if not path.exists():
         capture=dict(id=digest,retrieved_at=now,sources=sources,records=rows);path.write_text(json.dumps(capture,ensure_ascii=False,indent=1)+'\n');index['captures'].append(dict(id=digest,retrieved_at=now,count=len(rows)))
-    index.update(latest=digest,checked_at=now,record_count=len(rows));index_path.write_text(json.dumps(index,indent=2)+'\n');(data/'status.json').write_text(json.dumps(dict(checked_at=now,record_count=len(rows),source_editions={s['id']:s['edition']for s in sources},source_counts={s['id']:sum(r['source_id']==s['id'] for r in rows) for s in sources}),indent=2)+'\n');print(f'{len(sk)} Saskatchewan + {len(mb)} Manitoba + {len(nl)} Newfoundland and Labrador records; {len(index["captures"])} retained capture(s).')
+    index.update(latest=digest,checked_at=now,record_count=len(rows));index_path.write_text(json.dumps(index,indent=2)+'\n');(data/'status.json').write_text(json.dumps(dict(checked_at=now,record_count=len(rows),source_editions={s['id']:s['edition']for s in sources},source_counts={s['id']:sum(r['source_id']==s['id'] for r in rows) for s in sources}),indent=2)+'\n');print(f'{len(sk)} Saskatchewan + {len(mb)} Manitoba + {len(nl)} Newfoundland and Labrador + {len(atlantic)} Nova Scotia and New Brunswick records; {len(index["captures"])} retained capture(s).')
 if __name__=='__main__':main()

@@ -10,3 +10,11 @@ test('one lifted notice leaves a separate notice on the same supply searchable',
   assert.deepEqual(select(rows,{state:'lifted',query:'2026-11'}),[rows[1]]);
   assert.match(csv(rows),/2026-11-20/);
 });
+
+test('New Brunswick end years and Do Not Drink orders remain distinguishable',()=>{
+ const rows=[{province:'NB',kind:'DND',name:'Park',issued:'2022-03-03',lifted:'2022-03-10'},
+             {province:'NB',kind:'NB order',name:'Park',issued:'2024-03-31',lifted:'2025'}];
+ assert.deepEqual(select(rows,{province:'NB',query:'DND',state:'lifted'}),[rows[0]]);
+ assert.deepEqual(select(rows,{query:'2025',state:'lifted'}),[rows[1]]);
+ assert.deepEqual(select(rows,{state:'listed'}),[]);
+});

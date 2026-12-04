@@ -32,6 +32,19 @@ def main():
     assert '2026-11-20' in page.locator('#results').inner_text()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
+    page.set_viewport_size({'width':320,'height':780})
+    page.locator('main>details>summary').click()
+    assert page.locator('main>details a:visible').count()==8
+    for town,province,needle in [('Fall River','NS','St. Thomas'),('Alma','NB','2026-03-27')]:
+        page.get_by_role('button',name=f'{town}, {province}').click()
+        page.get_by_text(needle,exact=False).first.wait_for()
+        assert page.locator('#province').input_value()==province
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('#query').fill('Scoudouc')
+    page.locator('#kind').select_option('DND')
+    assert 'Do not drink' in page.locator('#results').inner_text()
+    page.locator('#capture').select_option(first)
+    page.wait_for_function("document.querySelector('#status').textContent.includes('predates Nova Scotia')")
     page.get_by_role('link',name='Rocky Harbour notice history',exact=True).click()
     assert 'Gull Pond' in page.locator('main').inner_text()
     assert not errors,errors;browser.close()

@@ -1,9 +1,9 @@
-import {select,csv} from './model.mjs?v=nl1';
+import {select,csv} from './model.mjs?v=atlantic2';
 const $=id=>document.getElementById(id);
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 const date=s=>s.slice(0,16).replace('T',' ')+' UTC';
-const provinces={SK:'Saskatchewan',MB:'Manitoba',NL:'Newfoundland and Labrador'};
-const kinds={BWA:'Boil water advisory',PDWA:'Precautionary advisory',EBWO:'Emergency boil water order'};
+const provinces={MB:'Manitoba',NB:'New Brunswick',NL:'Newfoundland and Labrador',NS:'Nova Scotia',SK:'Saskatchewan'};
+const kinds={DND:'Do not drink',BWA:'Boil water advisory',PDWA:'Precautionary advisory',EBWO:'Emergency boil water order'};
 const cache=new Map();
 let index,config,current,shown=[],limit=18,token=0;
 async function get(path){
@@ -25,9 +25,9 @@ function record(r){
     el('p',r.reason+(r.reason_code?' ('+r.reason_code+')':'')),el('p','Coverage · '+r.scope));
   if(r.operating_period)a.append(el('p',[r.region,r.operating_period].filter(Boolean).join(' · ')));
   if(r.source_timeframe)a.append(el('p','Source resolution category · '+r.source_timeframe+' (the end date may change)'));
-  a.append(el('p','Source edition · '+r.edition));
+  a.append(el('p',(r.source_id==='nb-orders'?'Printed page date · ':'Source edition · ')+r.edition));
   if(current.id==='history')a.append(el('p','Last seen in a capture saved '+date(r.retrieved_at)+'.'));
-  const link=el('a',r.lifted?'Open official lifting report ↗':'Open official source ↗');
+  const link=el('a',r.lifted?'Open official record ↗':'Open official source ↗');
   link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';
   const details=el('details');details.append(el('summary','Capture history for this notice'));
   details.ontoggle=async()=>{
@@ -63,6 +63,10 @@ function render(){
   let note=current.id==='history'?'All saved editions, showing each entry as last seen.':
     'Saved '+date(current.retrieved_at)+'.';
   if(current.id!=='history'&&!current.sources.some(s=>s.id==='nl-listed'))note+=' This capture predates Newfoundland and Labrador coverage.';
+  if(current.id!=='history'&&!current.sources.some(s=>s.id==='ns-supplies'))note+=' This capture predates Nova Scotia and New Brunswick coverage.';
+  if(province==='NS')note+=' Check the named facility. A notice can be limited to one supply.';
+  if(province==='NB')note+=' Past order tables start with 2020 and can include earlier issue dates. Check the affected streets and any Do Not Drink restriction.';
+  if(province==='NL'||/rocky harbour|gull pond/i.test(query))note+=' NL lifting reports cover 30 days. Our saved editions begin in December 2026, so earlier short orders may be missing.';
   if(current.id!=='history'&&current.id!==index.latest)note+=' You selected an older capture.';
   if(current.id===index.latest && current.sources.some(s=>s.id.startsWith('nl-')&&Date.now()-Date.parse(s.edition)>7*86400000))note+=' At least one NL report is over a week old. Check the province directly.';
   if(state==='lifted'||lifted)note+=' A lift applies only to that issue date. Other notices may still apply.';
@@ -92,7 +96,7 @@ async function start(){
   const wanted=p.get('capture');
   const period=wanted==='history'||index.captures.some(c=>c.id===wanted)?wanted:index.latest;
   choices('capture',[[index.latest,'Latest saved lists'],['history','All saved editions'],...index.captures.slice().reverse().filter(c=>c.id!==index.latest).map(c=>[c.id,date(c.retrieved_at)])],period);
-  choices('province',Object.entries(provinces),p.get('province')??config.default_province,'All three provinces');
+  choices('province',Object.entries(provinces),p.get('province')??config.default_province,'All covered provinces');
   const latest=await get('captures/'+index.latest);
   const types=[...new Set([...Object.keys(kinds),...latest.records.map(r=>r.kind)])].sort();
   choices('kind',types.map(k=>[k,kinds[k]?k+' · '+kinds[k]:k]),p.get('kind'),'All types');
@@ -102,14 +106,15 @@ async function start(){
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;
   $('capture').onchange=()=>load($('capture').value);
-  function reset(query='',period=index.latest){
+  function reset(query='',period=index.latest,province=''){
     $('query').value=query;
     for(const id of ['province','kind','state'])$(id).value='';
+    $('province').value=province;
     $('capture').value=period;
     return load(period);
   }
   for(const b of document.querySelectorAll('[data-town]'))b.onclick=async()=>{
-    await reset(b.dataset.town,'history');$('status').scrollIntoView({block:'nearest'});
+    await reset(b.dataset.town,'history',b.dataset.province);$('status').scrollIntoView({block:'nearest'});
   };
   $('clear').onclick=()=>reset();
   $('more').onclick=()=>{const first=limit;limit+=18;display();$('results').children[first]?.querySelector('a')?.focus()};

@@ -1,19 +1,34 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drinking water advisories by community and issue date · CoolCode</title>
-<meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=nl1"></script>{{VISIT_COUNTER}}</head>
+<meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=atlantic2"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><header><a href="https://coolcode.ca/">CoolCode / Water</a><a href="#sources">Coverage and sources</a></header>
 <main><h1>{{TITLE}}</h1>
-<p class="intro">Search a town or water supply in Newfoundland and Labrador, Saskatchewan or Manitoba. Match the issue date when checking whether a notice was lifted.</p>{{COMMITMENTS}}
+<p class="intro">Search a town, facility or supply in Nova Scotia, New Brunswick, Newfoundland and Labrador, Manitoba or Saskatchewan. Match the issue date when checking whether a notice was lifted.</p>{{COMMITMENTS}}
 <p class="notice"><strong>Check your supplier for instructions today.</strong> These saved lists can lag or miss notices. An empty search never establishes that water is safe.</p>
 <p><a href="./isc/">First Nations long-term advisories and lifting dates →</a> · <a href="./communities/">Community histories</a></p>
+<details>
+  <summary>Looking elsewhere in Canada? Find your local water authority</summary>
+  <p>These links open official lists, bulletins or contact directories outside this search. Check the date and the exact water system. Contact your supplier or local health authority for current instructions, even if your community has no search result.</p>
+  <ul>
+    <li><a href="https://www.albertahealthservices.ca/news/Page1926.aspx">Alberta active health advisories</a></li>
+    <li><a href="https://www.healthlinkbc.ca/health-library/public-health-alerts">British Columbia public health alerts</a> · Check your regional health authority for local notices.</li>
+    <li><a href="https://www.ontario.ca/page/public-health-unit-locations">Ontario public health unit directory</a></li>
+    <li><a href="https://www.princeedwardisland.ca/en/information/health-and-wellness/boil-water-advisories">Prince Edward Island boil water advisories</a></li>
+    <li><a href="https://www.quebec.ca/agriculture-environnement-et-ressources-naturelles/eau/potable-usees-pluviales/eau-potable/qualite-eau-potable/avis-ebullition-avis-non-consommation/liste-avis-ebullition-non-consommation" hreflang="fr">Québec notices by region for E. coli (French)</a></li>
+    <li><a href="https://www.hss.gov.nt.ca/en/services/boil-water-advisories">Northwest Territories drinking water advisories</a></li>
+    <li><a href="https://www.gov.nu.ca/en/newsroom">Nunavut government bulletins</a> · Search for “drinking water”.</li>
+    <li><a href="https://yukon.ca/en/drinking-water">Yukon drinking water information and contacts</a></li>
+  </ul>
+</details>
+
 <section class="search-panel" aria-label="Provincial notices">
 <form id="search-form">
 <label for="query"><strong>Community, supply or reason</strong></label>
 <div class="lookup"><input id="query" type="search" placeholder="Try Rocky Harbour or Gull Pond" maxlength="160"><button>Find advisories</button></div>
-<div id="presets">Try <button type="button" data-town="Rocky Harbour">Rocky Harbour, NL</button><button type="button" data-town="Candle Lake">Candle Lake, SK</button><button type="button" data-town="Leaf Rapids">Leaf Rapids, MB</button></div>
+<div id="presets">Try <button type="button" data-town="Rocky Harbour">Rocky Harbour, NL</button><button type="button" data-town="Alma" data-province="NB">Alma, NB</button><button type="button" data-town="Fall River" data-province="NS">Fall River, NS</button><button type="button" data-town="Candle Lake">Candle Lake, SK</button><button type="button" data-town="Leaf Rapids">Leaf Rapids, MB</button></div>
 <div class="filters">
 <label>Province<select id="province"></select></label>
-<label>Source list<select id="state"><option value="">Listed and lifted</option><option value="listed">Listed in that edition</option><option value="lifted">Explicitly lifted (NL)</option></select></label>
+<label>Source list<select id="state"><option value="">Listed and lifted</option><option value="listed">Listed in that edition</option><option value="lifted">Lift or end date reported</option></select></label>
 <label>Advisory type<select id="kind"></select></label>
 <label>Search period<select id="capture"></select></label>
 </div>
@@ -27,7 +42,8 @@
 <section><h2>Community source records</h2><!-- common-use-links --><!-- guide-links --></section>
 <section id="sources"><h2>What these sources cover</h2><div id="sources-live"><!-- source-summary --></div>
 <p>Saskatchewan’s PDWA means precautionary drinking water advisory. EBWO means emergency boil water order. Manitoba’s public-system list covers boil water advisories (BWA). Other Manitoba advisory types and Saskatchewan Health Authority lists are outside this search.</p>
-<p>Newfoundland and Labrador publishes separate lists for boil notices and those lifted in the past 30 days. Choose “All saved editions” to include older entries that we captured. A lift applies only to the specified notice. Several notices can overlap on one supply.</p>
+<p>Nova Scotia includes municipal systems and registered public supplies. Match the named facility. New Brunswick includes current orders and past orders from 2020 onward. Its Do Not Drink column sometimes has no value. Always confirm the instructions with the supplier.</p>
+<p>Newfoundland and Labrador publishes separate lists for boil notices and those lifted in the past 30 days. Choose “All saved editions” to include older entries that we captured. Our NL history begins in December 2026. Short notices that ended before that 30-day window can be missing, including precautionary orders. A lift applies only to the specified notice. Several notices can overlap on one supply.</p>
 <p><a href="https://www.saskatchewan.ca/residents/environment-public-health-and-safety/environmental-health/water-and-wastewater-management/advisories-and-warnings">Saskatchewan official advisory routes</a> · <a href="https://www.gov.mb.ca/sd/water/drinking-water/advisory/index.html">All Manitoba advisory categories</a> · <a href="https://www.gov.nl.ca/eccc/waterres/drinkingwater/advisories/">Newfoundland and Labrador official advisories</a></p>
 <h3>History, dates and privacy</h3><p>Issue dates come from the publisher. Retrieval dates record when CoolCode saved the list. History starts with the first capture of each source and may miss changes between checks. A record disappearing does not confirm lifting. Searches run locally. Shared links contain the selected query and filters.</p>
 <p><a href="https://coolcode.ca/welllayers/">Well Layers</a> · <a href="https://coolcode.ca/inspectiontrail/">Inspection Trail</a> · <a href="https://coolcode.ca/field-notes/provincial-records-without-false-equivalence/">Reading provincial records</a></p>
