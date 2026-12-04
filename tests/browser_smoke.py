@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
-import shutil,tempfile,threading,json
+import shutil,tempfile,threading,json,os
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
@@ -13,12 +13,27 @@ def main():
   shutil.copytree(ROOT/'dist',Path(temp)/'waternotice');server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=temp));threading.Thread(target=server.serve_forever,daemon=True).start()
   try:
    with sync_playwright()as p:
-    browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/assets/tool-metrics.js',lambda r:r.fulfill(status=200,body=''))
+    browser=p.chromium.launch(executable_path=os.getenv('CHROME_BIN'));page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/assets/tool-metrics.js',lambda r:r.fulfill(status=200,body=''))
     first=json.loads((ROOT/'dist/data/index.json').read_text())['captures'][0]['id'];page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture={first}');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
+    assert 'predates Newfoundland' in page.locator('#status').inner_text()
     page.locator('#query').fill('CANDLE LAKE');page.locator('#search-form button').first.click();assert page.locator('#results article').count()>=1;page.locator('#results summary').first.click();page.get_by_text('History begins with our first capture.',exact=False).first.wait_for()
-    page.locator('#clear').click();page.locator('#province').select_option('MB');page.locator('#query').fill('LEAF RAPIDS');page.locator('#search-form button').first.click();assert 'BWA' in page.locator('#results').inner_text()
+    page.locator('#clear').click();page.locator('#capture').select_option(first);page.wait_for_function("document.querySelector('#status').textContent.includes('predates Newfoundland')");page.locator('#province').select_option('MB');page.locator('#query').fill('LEAF RAPIDS');page.locator('#search-form button').first.click();assert 'BWA' in page.locator('#results').inner_text()
     with page.expect_download()as download:page.locator('#export').click()
     assert download.value.suggested_filename.endswith('.csv');page.reload();page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#query').input_value()=='LEAF RAPIDS'
-    page.locator('#query').fill('not a real system 999');page.locator('#search-form button').first.click();assert 'does not mean your water is safe' in page.locator('#results').inner_text();page.screenshot(path=str(screenshots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(screenshots/'mobile.png'),full_page=True);assert not errors,errors;browser.close()
+    page.locator('#query').fill('not a real system 999');page.locator('#search-form button').first.click();assert 'does not mean your water is safe' in page.locator('#results').inner_text();page.screenshot(path=str(screenshots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.get_by_role('button',name='Rocky Harbour, NL').click()
+    page.wait_for_function("document.querySelector('#status').textContent.includes('All saved editions')")
+    assert '2026-08-11' in page.locator('#results').inner_text()
+    assert '2026-11-20' in page.locator('#results').inner_text()
+    page.locator('#state').select_option('lifted')
+    page.reload()
+    page.wait_for_function("document.querySelector('#status').textContent.includes('All saved editions')")
+    assert page.locator('#state').input_value()=='lifted'
+    assert '2026-11-20' in page.locator('#results').inner_text()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
+    page.get_by_role('link',name='Rocky Harbour notice history',exact=True).click()
+    assert 'Gull Pond' in page.locator('main').inner_text()
+    assert not errors,errors;browser.close()
   finally:server.shutdown()
 if __name__=='__main__':main()

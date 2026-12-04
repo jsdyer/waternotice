@@ -1,1 +1,67 @@
-{"default_province":"SK","default_query":"","guides":[{"province":"SK","query":"AYLESBURY","slug":"aylesbury-saskatchewan","title":"Aylesbury water advisory records"},{"province":"SK","query":"CANDLE LAKE","slug":"candle-lake-saskatchewan","title":"Candle Lake water advisory records"},{"province":"SK","query":"BLACKSTRAP","slug":"blackstrap-saskatchewan","title":"Blackstrap Provincial Park water advisory records"},{"province":"SK","query":"BATTLEFORDS","slug":"battlefords-saskatchewan","title":"Battlefords Provincial Park water advisory records"},{"province":"MB","query":"LEAF RAPIDS","slug":"leaf-rapids-manitoba","title":"Leaf Rapids water advisory records"},{"province":"MB","query":"PELICAN RAPIDS","slug":"pelican-rapids-manitoba","title":"Pelican Rapids water advisory records"},{"province":"MB","query":"BERENS RIVER","slug":"berens-river-manitoba","title":"Berens River water advisory records"},{"province":"MB","query":"GRANITE HILLS","slug":"granite-hills-manitoba","title":"Granite Hills Estates water advisory records"}]}
+{
+  "default_province": "",
+  "default_query": "",
+  "guides": [
+    {
+      "province": "NL",
+      "query": "Rocky Harbour",
+      "slug": "rocky-harbour-newfoundland",
+      "title": "Rocky Harbour boil water advisories and lifting dates",
+      "town": "https://rockyharbour.ca/town-office/town-news/"
+    },
+    {
+      "province": "NL",
+      "query": "Corner Brook",
+      "slug": "corner-brook-newfoundland",
+      "title": "Corner Brook boil water advisories and lifting dates"
+    },
+    {
+      "province": "SK",
+      "query": "AYLESBURY",
+      "slug": "aylesbury-saskatchewan",
+      "title": "Aylesbury water advisory records"
+    },
+    {
+      "province": "SK",
+      "query": "CANDLE LAKE",
+      "slug": "candle-lake-saskatchewan",
+      "title": "Candle Lake water advisory records"
+    },
+    {
+      "province": "SK",
+      "query": "BLACKSTRAP",
+      "slug": "blackstrap-saskatchewan",
+      "title": "Blackstrap Provincial Park water advisory records"
+    },
+    {
+      "province": "SK",
+      "query": "BATTLEFORDS",
+      "slug": "battlefords-saskatchewan",
+      "title": "Battlefords Provincial Park water advisory records"
+    },
+    {
+      "province": "MB",
+      "query": "LEAF RAPIDS",
+      "slug": "leaf-rapids-manitoba",
+      "title": "Leaf Rapids water advisory records"
+    },
+    {
+      "province": "MB",
+      "query": "PELICAN RAPIDS",
+      "slug": "pelican-rapids-manitoba",
+      "title": "Pelican Rapids water advisory records"
+    },
+    {
+      "province": "MB",
+      "query": "BERENS RIVER",
+      "slug": "berens-river-manitoba",
+      "title": "Berens River water advisory records"
+    },
+    {
+      "province": "MB",
+      "query": "GRANITE HILLS",
+      "slug": "granite-hills-manitoba",
+      "title": "Granite Hills Estates water advisory records"
+    }
+  ]
+}

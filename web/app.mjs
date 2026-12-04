@@ -1,10 +1,126 @@
-import{select,observations,csv}from'./model.mjs';
-const $=s=>document.querySelector(s),el=(t,text)=>{const n=document.createElement(t);if(text!==undefined)n.textContent=text;return n},cache=new Map();let index,config,current,shown=[];
-async function get(url){const r=await fetch(url);if(!r.ok)throw Error('Saved source data could not be loaded. Use the official source links below.');return r.json()}
-async function capture(id){if(!cache.has(id))cache.set(id,await get('./data/captures/'+id+'.json'));return cache.get(id)}
-function choices(selector,items,selected,all){const n=$(selector);n.replaceChildren();if(all)n.append(new Option(all,''));for(const [value,text]of items)n.append(new Option(text,value));n.value=items.some(([v])=>v===selected)?selected:''}
-function render(){shown=select(current.records,{province:$('#province').value,query:$('#query').value,kind:$('#kind').value});const out=$('#results');out.replaceChildren();$('#status').textContent=`${shown.length} matching records in the capture retrieved ${current.retrieved_at}. This is a saved source listing, not a real-time safety status.`;if(!shown.length)out.append(el('p','No matching record within these sources and filters. This does not mean your water is safe or that no advisory exists. Check your supplier and health authority.'));
-for(const r of shown){const a=el('article');a.className='record';a.append(el('h3',r.name),el('p',r.province+' · '+r.kind+' · Issued '+r.issued),el('p',r.title),el('p',r.reason),el('p','Source scope: '+r.scope));const source=current.sources.find(s=>s.id===r.source_id);a.append(el('p','Source edition: '+source.edition));if(r.region)a.append(el('p',r.region+' · '+r.operating_period));if(r.source_timeframe)a.append(el('p','Source resolution category: '+r.source_timeframe+' (not a promised end date)'));const link=el('a','Open the official source ↗');link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';a.append(link);const details=el('details'),summary=el('summary','Capture history for this record');details.append(summary);let loaded=false;details.ontoggle=async()=>{if(!details.open||loaded)return;loaded=true;try{const list=el('ul');for(const entry of index.captures){const c=await capture(entry.id),v=observations(r.id,[c])[0];list.append(el('li',v.retrieved_at+' · '+v.label))}details.append(list,el('p','History begins with our first capture. Disappearance does not establish that an advisory was lifted; ask the issuing authority.'))}catch(e){details.append(el('p',e.message));loaded=false}};a.append(details);out.append(a)}
-const p=new URLSearchParams({province:$('#province').value,q:$('#query').value,capture:$('#capture').value,kind:$('#kind').value});history.replaceState(null,'','?'+p);$('#sources-live').replaceChildren();for(const s of current.sources){const a=el('article');a.append(el('h3',s.title),el('p','Edition: '+s.edition),el('p',s.scope),el('p',s.licence));$('#sources-live').append(a)}}
-$('#search-form').onsubmit=e=>{e.preventDefault();render()};$('#province').onchange=render;$('#kind').onchange=render;$('#capture').onchange=async()=>{try{current=await capture($('#capture').value);render()}catch(e){$('#status').textContent=e.message}};$('#clear').onclick=()=>{$('#query').value='';$('#province').value='';$('#kind').value='';render()};$('#export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([csv(shown)],{type:'text/csv;charset=utf-8'}));a.download='water-advisories-'+current.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share-status').textContent='Selection link copied.'}catch{$('#share-status').textContent='Copy the URL from your address bar.'}};
-try{[index,config]=await Promise.all([get('./data/index.json'),get('./config.json')]);const p=new URLSearchParams(location.search);const chosen=index.captures.some(c=>c.id===p.get('capture'))?p.get('capture'):index.latest;current=await capture(chosen);choices('#capture',index.captures.toReversed().map(c=>[c.id,c.retrieved_at+' · '+c.count+' records']),chosen);choices('#province',[['SK','Saskatchewan — WSA / Environment'],['MB','Manitoba — public-system BWA']],p.get('province')??config.default_province,'Both captured provinces');choices('#kind',[...new Set(current.records.map(r=>r.kind))].sort().map(k=>[k,k]),p.get('kind')||'','All captured types');$('#query').value=p.get('q')??config.default_query;render()}catch(e){$('#status').textContent=e.message}
+import {select,csv} from './model.mjs?v=nl1';
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const date=s=>s.slice(0,16).replace('T',' ')+' UTC';
+const provinces={SK:'Saskatchewan',MB:'Manitoba',NL:'Newfoundland and Labrador'};
+const kinds={BWA:'Boil water advisory',PDWA:'Precautionary advisory',EBWO:'Emergency boil water order'};
+const cache=new Map();
+let index,config,current,shown=[],limit=18,token=0;
+async function get(path){
+  if(cache.has(path))return cache.get(path);
+  const r=await fetch('./data/'+path+'.json');
+  if(!r.ok)throw Error('Saved data could not be loaded. Check the official sources below.');
+  const data=await r.json();cache.set(path,data);return data;
+}
+function choices(id,items,value,all){
+  const n=$(id);
+  n.replaceChildren(...(all?[new Option(all,'')]:[]),...items.map(([v,label])=>new Option(label,v)));
+  if(items.some(([v])=>v===value))n.value=value;
+}
+function record(r){
+  const a=el('article');a.className='record';
+  const badge=el('strong',r.lifted?'Lifted '+r.lifted+' · this notice only':'Listed in this source edition');
+  badge.className='flag';
+  a.append(badge,el('h3',r.name+' · '+r.province),el('p',r.title+' ('+r.kind+') · Issued '+r.issued),
+    el('p',r.reason+(r.reason_code?' ('+r.reason_code+')':'')),el('p','Coverage · '+r.scope));
+  if(r.operating_period)a.append(el('p',[r.region,r.operating_period].filter(Boolean).join(' · ')));
+  if(r.source_timeframe)a.append(el('p','Source resolution category · '+r.source_timeframe+' (the end date may change)'));
+  a.append(el('p','Source edition · '+r.edition));
+  if(current.id==='history')a.append(el('p','Last seen in a capture saved '+date(r.retrieved_at)+'.'));
+  const link=el('a',r.lifted?'Open official lifting report ↗':'Open official source ↗');
+  link.href=r.url;link.target='_blank';link.rel='noopener noreferrer';
+  const details=el('details');details.append(el('summary','Capture history for this notice'));
+  details.ontoggle=async()=>{
+    if(!details.open||details.childElementCount>1)return;
+    try{
+      const archive=await get('history'),events=archive.events[r.id],list=el('ul');
+      let previous='';
+      if(!events)throw Error('History is unavailable. Reload the page.');
+      for(const entry of archive.dates){
+        if(!entry.coverage.includes(r.source_id))continue;
+        const status=events[entry.id];
+        if(status)previous=status;
+        if(!previous)continue;
+        const label=status==='listed'?'Listed':status?'Lifted '+status:previous==='listed'?'Absent · lifting unconfirmed':'Absent · earlier lifting record retained';
+        list.prepend(el('li',date(entry.date)+' · '+label));
+      }
+      details.append(list,el('p','History begins with our first capture. This list starts when we first saw the entry. A changed description may appear separately. Check the original sources.'));
+    }catch(e){details.append(el('p',e.message))}
+  };
+  a.append(link,details);return a;
+}
+function display(){
+  const out=$('results');
+  out.replaceChildren(...shown.slice(0,limit).map(record));
+  if(!shown.length)out.append(el('p','No match within these sources and filters. This does not mean your water is safe or that no advisory exists. Check your supplier and health authority.'));
+  $('more').hidden=shown.length<=limit;
+}
+function render(){
+  if(!current)return;
+  const province=$('province').value,kind=$('kind').value,query=$('query').value,state=$('state').value;
+  shown=select(current.records,{province,kind,query,state}).sort((a,b)=>Boolean(a.lifted)-Boolean(b.lifted)||b.issued.localeCompare(a.issued)||a.name.localeCompare(b.name));
+  const lifted=shown.filter(r=>r.lifted).length;
+  let note=current.id==='history'?'All saved editions, showing each entry as last seen.':
+    'Saved '+date(current.retrieved_at)+'.';
+  if(current.id!=='history'&&!current.sources.some(s=>s.id==='nl-listed'))note+=' This capture predates Newfoundland and Labrador coverage.';
+  if(current.id!=='history'&&current.id!==index.latest)note+=' You selected an older capture.';
+  if(current.id===index.latest && current.sources.some(s=>s.id.startsWith('nl-')&&Date.now()-Date.parse(s.edition)>7*86400000))note+=' At least one NL report is over a week old. Check the province directly.';
+  if(state==='lifted'||lifted)note+=' A lift applies only to that issue date. Other notices may still apply.';
+  $('status').textContent=shown.length+' matching records · '+(shown.length-lifted)+' listed · '+lifted+' explicitly lifted. '+note;
+  $('share-status').textContent='';
+  $('export').disabled=!shown.length;
+  limit=18;display();
+  const p=new URLSearchParams({province,q:query,capture:current.id,kind,state});
+  history.replaceState(null,'','?'+p+location.hash);
+}
+async function load(id){
+  const ticket=++token;
+  current=null;$('results').replaceChildren();$('more').hidden=true;
+  $('export').disabled=$('share').disabled=true;$('status').textContent='Opening the saved lists…';
+  try{
+    const c=await get(id==='history'?'history':'captures/'+id);
+    if(ticket!==token)return;
+    const editions=Object.fromEntries((c.sources||[]).map(s=>[s.id,s.edition]));
+    current=id==='history'?{...c,id}:{...c,records:c.records.map(r=>({...r,capture:id,edition:editions[r.source_id],retrieved_at:c.retrieved_at}))};
+    $('share').disabled=false;render();
+  }catch(e){if(ticket===token)$('status').textContent=e.message}
+}
+async function start(){
+  const [idx,res]=await Promise.all([get('index'),fetch('./config.json')]);
+  index=idx;config=await res.json();
+  const p=new URLSearchParams(location.search);
+  const wanted=p.get('capture');
+  const period=wanted==='history'||index.captures.some(c=>c.id===wanted)?wanted:index.latest;
+  choices('capture',[[index.latest,'Latest saved lists'],['history','All saved editions'],...index.captures.slice().reverse().filter(c=>c.id!==index.latest).map(c=>[c.id,date(c.retrieved_at)])],period);
+  choices('province',Object.entries(provinces),p.get('province')??config.default_province,'All three provinces');
+  const latest=await get('captures/'+index.latest);
+  const types=[...new Set([...Object.keys(kinds),...latest.records.map(r=>r.kind)])].sort();
+  choices('kind',types.map(k=>[k,kinds[k]?k+' · '+kinds[k]:k]),p.get('kind'),'All types');
+  $('state').value=['listed','lifted'].includes(p.get('state'))?p.get('state'):'';
+  $('query').value=p.get('q')??config.default_query;
+  $('search-form').onsubmit=e=>{e.preventDefault();render();$('status').scrollIntoView({block:'nearest'})};
+  $('query').oninput=render;
+  for(const id of ['province','kind','state'])$(id).onchange=render;
+  $('capture').onchange=()=>load($('capture').value);
+  function reset(query='',period=index.latest){
+    $('query').value=query;
+    for(const id of ['province','kind','state'])$(id).value='';
+    $('capture').value=period;
+    return load(period);
+  }
+  for(const b of document.querySelectorAll('[data-town]'))b.onclick=async()=>{
+    await reset(b.dataset.town,'history');$('status').scrollIntoView({block:'nearest'});
+  };
+  $('clear').onclick=()=>reset();
+  $('more').onclick=()=>{const first=limit;limit+=18;display();$('results').children[first]?.querySelector('a')?.focus()};
+  $('export').onclick=()=>{
+    const a=el('a');a.href=URL.createObjectURL(new Blob([csv(shown)],{type:'text/csv;charset=utf-8'}));
+    a.download='water-advisories-'+current.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  };
+  $('share').onclick=async()=>{
+    try{await navigator.clipboard.writeText(location.href);$('share-status').textContent='Selection link copied.'}
+    catch{$('share-status').textContent='Copy the URL from your address bar.'}
+  };
+  await load(period);
+}
+start().catch(()=>{$('status').textContent='Could not open the saved lists. Use the official sources below.'});
