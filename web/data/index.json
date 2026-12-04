@@ -39,9 +39,14 @@
       "id": "09a829b1e9ffced6fae4",
       "retrieved_at": "2026-12-04T17:18:45.448340+00:00",
       "count": 545
+    },
+    {
+      "id": "a75e1b002fc45bc7f98f",
+      "retrieved_at": "2026-12-04T21:38:16.380754+00:00",
+      "count": 542
     }
   ],
-  "latest": "09a829b1e9ffced6fae4",
-  "checked_at": "2026-12-04T17:20:59.317650+00:00",
-  "record_count": 545
+  "latest": "a75e1b002fc45bc7f98f",
+  "checked_at": "2026-12-04T21:38:16.380754+00:00",
+  "record_count": 542
 }
