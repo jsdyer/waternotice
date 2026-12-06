@@ -92,7 +92,8 @@ class BuildTests(unittest.TestCase):
         data=self.root/'web/data'
         index=json.loads((data/'index.json').read_text())
         latest=json.loads((data/'captures'/(index['latest']+'.json')).read_text())
-        previous=latest['retrieved_at']
+        captures=[json.loads((data/'captures'/(row['id']+'.json')).read_text()) for row in index['captures']]
+        previous=max(c['retrieved_at'] for c in captures if any(s['id']=='ns-supplies' for s in c['sources']))
         latest.update(id='outage',retrieved_at='2027-01-01T01:00:00+00:00')
         latest['records']=[r for r in latest['records'] if r['province']!='NS']
         latest['sources']=[dict(s,id='ns-outage') if s['id']=='ns-supplies' else s for s in latest['sources']]
