@@ -2,9 +2,9 @@
 import datetime as dt,hashlib,json,re,subprocess,tempfile,urllib.request
 from pathlib import Path
 if __package__:
-    from . import newfoundland, maritimes
+    from . import newfoundland, maritimes, quebec
 else:
-    import newfoundland, maritimes
+    import newfoundland, maritimes, quebec
 ROOT=Path(__file__).resolve().parents[1]
 SK='https://waterquality.saskatchewan.ca/GoCReports/EnvActive.pdf'
 MB='https://services.arcgis.com/mMUesHYPkXjaFGfS/arcgis/rest/services/Current_BWAPWS/FeatureServer/0'
@@ -64,4 +64,14 @@ def main():
     if not path.exists():
         capture=dict(id=digest,retrieved_at=now,sources=sources,records=rows);path.write_text(json.dumps(capture,ensure_ascii=False,indent=1)+'\n');index['captures'].append(dict(id=digest,retrieved_at=now,count=len(rows)))
     index.update(latest=digest,checked_at=now,record_count=len(rows));index_path.write_text(json.dumps(index,indent=2)+'\n');(data/'status.json').write_text(json.dumps(dict(checked_at=now,record_count=len(rows),source_editions={s['id']:s['edition']for s in sources},source_counts={s['id']:sum(r['source_id']==s['id'] for r in rows) for s in sources}),indent=2)+'\n');print(f'{len(sk)} Saskatchewan + {len(mb)} Manitoba + {len(nl)} Newfoundland and Labrador + {len(atlantic)} Nova Scotia and New Brunswick records; {len(index["captures"])} retained capture(s).')
+    # This independent regional summary is outside the retained notice captures.
+    target=data/'quebec.json'
+    try:
+        quebec.update(target)
+    except (OSError,ValueError) as error:
+        previous=json.loads(target.read_text())
+        previous['failed']=now[:10]
+        target.write_text(json.dumps(previous,ensure_ascii=False,indent=2)+'\n')
+        print(f'::warning::Québec check failed. Retained the last complete regional summary. {error}')
+
 if __name__=='__main__':main()

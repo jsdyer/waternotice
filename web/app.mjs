@@ -55,9 +55,30 @@ function display(){
   if(!shown.length)out.append(el('p','No match within these sources and filters. This does not mean your water is safe or that no advisory exists. Check your supplier and health authority.'));
   $('more').hidden=shown.length<=limit;
 }
+let regional=[];
+function showRegional(query,province){
+  const box=$('regional-matches');
+  const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const terms=fold(query).split(' ').filter(Boolean);
+  const matches=province||!terms.length?[]:regional.filter(([text])=>{
+    const words=' '+fold(text)+' ';
+    return terms.every(term=>term.length<=2?words.includes(' '+term+' '):words.includes(term));
+  });
+  box.hidden=!matches.length;
+  box.replaceChildren();
+  if(!matches.length)return;
+  box.append(el('strong','Other regional sources'),el('p','Separate from the five provincial lists, dates, filters and CSV below.'));
+  const list=el('ul');
+  for(const [,label,url] of matches){
+    const li=el('li'),link=el('a',label);
+    link.href='./'+url;li.append(link);list.append(li);
+  }
+  box.append(list);
+}
 function render(){
   if(!current)return;
   const province=$('province').value,kind=$('kind').value,query=$('query').value,state=$('state').value;
+  showRegional(query,province);
   shown=select(current.records,{province,kind,query,state}).sort((a,b)=>Boolean(a.lifted)-Boolean(b.lifted)||b.issued.localeCompare(a.issued)||a.name.localeCompare(b.name));
   const lifted=shown.filter(r=>r.lifted).length;
   let note=current.id==='history'?'All saved editions, showing each entry as last seen.':
@@ -102,7 +123,7 @@ async function start(){
   choices('kind',types.map(k=>[k,kinds[k]?k+' · '+kinds[k]:k]),p.get('kind'),'All types');
   $('state').value=['listed','lifted'].includes(p.get('state'))?p.get('state'):'';
   $('query').value=p.get('q')??config.default_query;
-  $('search-form').onsubmit=e=>{e.preventDefault();render();$('status').scrollIntoView({block:'nearest'})};
+  $('search-form').onsubmit=e=>{e.preventDefault();render();($('regional-matches').hidden?$('status'):$('regional-matches')).scrollIntoView({block:'nearest'})};
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;
   $('capture').onchange=()=>load($('capture').value);
@@ -114,7 +135,7 @@ async function start(){
     return load(period);
   }
   for(const b of document.querySelectorAll('[data-town]'))b.onclick=async()=>{
-    await reset(b.dataset.town,'history',b.dataset.province);$('status').scrollIntoView({block:'nearest'});
+    await reset(b.dataset.town,'history',b.dataset.province);($('regional-matches').hidden?$('status'):$('regional-matches')).scrollIntoView({block:'nearest'});
   };
   $('clear').onclick=()=>reset();
   $('more').onclick=()=>{const first=limit;limit+=18;display();$('results').children[first]?.querySelector('a')?.focus()};
@@ -126,6 +147,7 @@ async function start(){
     try{await navigator.clipboard.writeText(location.href);$('share-status').textContent='Selection link copied.'}
     catch{$('share-status').textContent='Copy the URL from your address bar.'}
   };
+  get('regions').then(rows=>{regional=rows;showRegional($('query').value,$('province').value)}).catch(()=>{});
   await load(period);
 }
 start().catch(()=>{$('status').textContent='Could not open the saved lists. Use the official sources below.'});

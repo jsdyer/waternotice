@@ -1,16 +1,17 @@
 <!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Drinking water advisories by community and issue date · CoolCode</title>
-<meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=atlantic2"></script>{{VISIT_COUNTER}}</head>
+<meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs?v=regions1"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><header><a href="https://coolcode.ca/">CoolCode / Water</a><a href="#sources">Coverage and sources</a></header>
 <main><h1>{{TITLE}}</h1>
-<p class="intro">Search a town, facility or supply in Nova Scotia, New Brunswick, Newfoundland and Labrador, Manitoba or Saskatchewan. Match the issue date when checking whether a notice was lifted.</p>{{COMMITMENTS}}
+<p class="intro">Search a town, facility or supply. The five provincial lists below show individual notices for NS, NB, NL, MB and SK. Matching Québec, Northwest Territories and BC sources appear separately.</p>{{COMMITMENTS}}
 <p class="notice"><strong>Check your supplier for instructions today.</strong> These saved lists can lag or miss notices. An empty search never establishes that water is safe.</p>
+<nav aria-label="Regional water sources"><a href="./quebec/">Québec counts by municipality</a><a href="./northwest-territories/">Northwest Territories lifting history</a><a href="./british-columbia/">BC water authorities</a></nav>
 <p><a href="./isc/">First Nations long-term advisories and lifting dates →</a> · <a href="./communities/">Community histories</a></p>
 <details>
   <summary>Looking elsewhere in Canada? Find your local water authority</summary>
   <p>These links open official lists, bulletins or contact directories outside this search. Check the date and the exact water system. Contact your supplier or local health authority for current instructions, even if your community has no search result.</p>
   <ul>
-    <li><a href="https://www.albertahealthservices.ca/news/Page1926.aspx">Alberta active health advisories</a></li>
+    <li><a href="https://www.alberta.ca/public-health-advisories">Alberta active health advisories</a></li>
     <li><a href="https://www.healthlinkbc.ca/health-library/public-health-alerts">British Columbia public health alerts</a> · Check your regional health authority for local notices.</li>
     <li><a href="https://www.ontario.ca/page/public-health-unit-locations">Ontario public health unit directory</a></li>
     <li><a href="https://www.princeedwardisland.ca/en/information/health-and-wellness/boil-water-advisories">Prince Edward Island boil water advisories</a></li>
@@ -27,7 +28,7 @@
 <div class="lookup"><input id="query" type="search" placeholder="Try Rocky Harbour or Gull Pond" maxlength="160"><button>Find advisories</button></div>
 <div id="presets">Try <button type="button" data-town="Rocky Harbour">Rocky Harbour, NL</button><button type="button" data-town="Alma" data-province="NB">Alma, NB</button><button type="button" data-town="Fall River" data-province="NS">Fall River, NS</button><button type="button" data-town="Candle Lake">Candle Lake, SK</button><button type="button" data-town="Leaf Rapids">Leaf Rapids, MB</button></div>
 <div class="filters">
-<label>Province<select id="province"></select></label>
+<label>Province in saved lists<select id="province"></select></label>
 <label>Source list<select id="state"><option value="">Listed and lifted</option><option value="listed">Listed in that edition</option><option value="lifted">Lift or end date reported</option></select></label>
 <label>Advisory type<select id="kind"></select></label>
 <label>Search period<select id="capture"></select></label>
@@ -36,6 +37,7 @@
 </form><!-- capture-summary --></section>
 <p id="nl-links"><a href="https://www.gov.nl.ca/eccc/waterres/drinkingwater/advisories/">NL official lists, including separate non-consumption advisories</a> · <a href="./communities/rocky-harbour-newfoundland/">Rocky Harbour notice history</a> · <a href="https://rockyharbour.ca/town-office/town-news/">Town updates</a></p>
 <noscript>Use the community histories and official sources below. JavaScript enables the provincial search.</noscript>
+<aside id="regional-matches" hidden></aside>
 <p id="status" role="status">Loading the saved lists…</p>
 <div id="results" class="results"></div><button id="more" hidden>Show more records</button>
 <!-- isc-summary -->

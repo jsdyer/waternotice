@@ -1,7 +1,7 @@
 {
   "id": "waternotice",
   "title": "Water Notice",
-  "description": "Search drinking water notices in Nova Scotia, New Brunswick, Newfoundland and Labrador, Manitoba and Saskatchewan. Explore First Nations histories separately.",
+  "description": "Search drinking water notices in five provinces, Québec regional counts, Northwest Territories lifting dates, BC authorities and First Nations histories.",
   "category": "places",
   "tags": [
     "water",
@@ -21,7 +21,13 @@
     "Ingonish",
     "Fall River",
     "boil orders",
-    "do not drink"
+    "do not drink",
+    "Québec",
+    "avis d’ébullition",
+    "British Columbia",
+    "Northwest Territories",
+    "Hay River",
+    "Fraser Health"
   ],
   "icon": "map-pin",
   "url": "/waternotice/",
@@ -31,6 +37,6 @@
   "data_info": {
     "mode": "snapshot",
     "cadence": "Daily source checks and retained captures",
-    "detail": "Five provincial lists cover selected supplies. Search New Brunswick past orders from 2020 and Nova Scotia facility notices. ISC reports long-term advisories on supported public systems on reserves separately."
+    "detail": "Five provincial notice lists and ISC records have separate coverage. Québec counts have their own check date. Northwest Territories durations are a historical selection. BC links go to health authorities."
   }
 }

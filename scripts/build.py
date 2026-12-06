@@ -12,6 +12,7 @@ from search_metadata import add_search_metadata
 from collection import build_collection
 from results import generate
 import isc
+import regions
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -130,6 +131,17 @@ def build(root=ROOT):
         generate(stage,tool)
         build_collection(stage,tool)
         isc.generate(stage,tool)
+        regions.generate(stage,tool)
+        # ISC and regional pages do not load the metrics script that supplies navigation.
+        shared = ('/assets/tool-metrics.js', '/assets/tool-layout.js', '/assets/tool-finder.js')
+        finder = '<script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>'
+        for path in stage.rglob('*.html'):
+            html = path.read_text(encoding='utf-8')
+            if any(src in html for src in shared) or 'data-no-coolcode-layout' in html:
+                continue
+            if re.search(r"""http-equiv\s*=\s*["']?refresh""",html,re.I):
+                continue
+            path.write_text(html.replace('</head>',finder+'</head>',1),encoding='utf-8')
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

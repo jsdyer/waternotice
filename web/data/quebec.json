@@ -1,0 +1,349 @@
+{
+  "checked": "2026-12-06",
+  "regions": [
+    {
+      "region": "Bas-Saint-Laurent",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=1",
+      "places": {
+        "Rimouski": [
+          0,
+          1
+        ],
+        "Rivière-Ouelle": [
+          1,
+          0
+        ],
+        "TNO aquatique de la MRC de La Matanie": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Saguenay—Lac-Saint-Jean",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=2",
+      "places": {
+        "Sainte-Rose-du-Nord": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Capitale-Nationale",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=3",
+      "places": {
+        "Saint-Jean-de-l'Île-d'Orléans": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Mauricie",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=4",
+      "places": {
+        "La Tuque": [
+          0,
+          1
+        ],
+        "Lac-Édouard": [
+          0,
+          1
+        ],
+        "Saint-Élie-de-Caxton": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Estrie",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=5",
+      "places": {
+        "Cookshire-Eaton": [
+          1,
+          0
+        ],
+        "Dunham": [
+          1,
+          0
+        ],
+        "Eastman": [
+          0,
+          1
+        ],
+        "Lac-Brome": [
+          0,
+          1
+        ],
+        "Lac-Drolet": [
+          0,
+          1
+        ],
+        "Lingwick": [
+          0,
+          1
+        ],
+        "Piopolis": [
+          1,
+          0
+        ],
+        "Potton": [
+          1,
+          0
+        ],
+        "Saint-Alphonse-de-Granby": [
+          0,
+          1
+        ],
+        "Sherbrooke": [
+          2,
+          0
+        ],
+        "Westbury": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Montréal",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=6",
+      "places": {}
+    },
+    {
+      "region": "Outaouais",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=7",
+      "places": {
+        "Chelsea": [
+          0,
+          1
+        ],
+        "Gatineau": [
+          1,
+          0
+        ],
+        "Lac-des-Plages": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Abitibi-Témiscamingue",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=8",
+      "places": {
+        "Barraute": [
+          0,
+          1
+        ],
+        "Rivière-Héva": [
+          1,
+          0
+        ],
+        "Saint-Bruno-de-Guigues": [
+          1,
+          0
+        ],
+        "Saint-Dominique-du-Rosaire": [
+          1,
+          0
+        ],
+        "Sainte-Gertrude-Manneville": [
+          0,
+          1
+        ],
+        "Senneterre": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Côte-Nord",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=9",
+      "places": {
+        "Côte-Nord-du-Golfe-du-Saint-Laurent": [
+          0,
+          1
+        ],
+        "L'Île-d'Anticosti": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Nord-du-Québec",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=10",
+      "places": {}
+    },
+    {
+      "region": "Gaspésie—Îles-de-la-Madeleine",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=11",
+      "places": {
+        "Gaspé": [
+          3,
+          0
+        ],
+        "Grosse-Île": [
+          0,
+          1
+        ],
+        "Hope Town": [
+          0,
+          1
+        ],
+        "Petite-Vallée": [
+          1,
+          0
+        ],
+        "Pointe-à-la-Croix": [
+          1,
+          0
+        ],
+        "Saint-François-d'Assise": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Chaudière-Appalaches",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=12",
+      "places": {
+        "Beaulac-Garthby": [
+          1,
+          0
+        ],
+        "Irlande": [
+          0,
+          1
+        ],
+        "Notre-Dame-du-Rosaire": [
+          1,
+          0
+        ],
+        "Saint-Sylvestre": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Laval",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=13",
+      "places": {}
+    },
+    {
+      "region": "Lanaudière",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=14",
+      "places": {
+        "Saint-Calixte": [
+          1,
+          0
+        ],
+        "Saint-Côme": [
+          0,
+          1
+        ],
+        "Saint-Didace": [
+          1,
+          0
+        ],
+        "Sainte-Mélanie": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "region": "Laurentides",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=15",
+      "places": {
+        "La Minerve": [
+          0,
+          1
+        ],
+        "Morin-Heights": [
+          0,
+          3
+        ],
+        "Prévost": [
+          1,
+          0
+        ],
+        "Saint-André-d'Argenteuil": [
+          0,
+          1
+        ],
+        "Saint-Eustache": [
+          0,
+          1
+        ],
+        "Saint-Sauveur": [
+          1,
+          0
+        ],
+        "Sainte-Agathe-des-Monts": [
+          0,
+          1
+        ],
+        "Sainte-Anne-des-Plaines": [
+          0,
+          2
+        ]
+      }
+    },
+    {
+      "region": "Montérégie",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=16",
+      "places": {
+        "Rigaud": [
+          1,
+          0
+        ],
+        "Saint-Étienne-de-Beauharnois": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "region": "Centre-du-Québec",
+      "edition": "2026-12-05",
+      "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=17",
+      "places": {
+        "Drummondville": [
+          1,
+          0
+        ],
+        "Notre-Dame-du-Bon-Conseil": [
+          0,
+          1
+        ],
+        "Sainte-Sophie-d'Halifax": [
+          1,
+          0
+        ]
+      }
+    }
+  ]
+}

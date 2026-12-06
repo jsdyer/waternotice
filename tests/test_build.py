@@ -88,6 +88,16 @@ class BuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "collides"):
             build(self.root)
 
+    def test_shared_navigation_after_all_generators(self):
+        build(self.root)
+        root=self.root/'dist'
+        self.assertIn('src="/assets/tool-finder.js" referrerpolicy="no-referrer"',(root/'isc/index.html').read_text())
+        for path in root.rglob('*.html'):
+            page=path.read_text()
+            self.assertEqual(sum(page.count('/assets/'+name+'.js') for name in ('tool-finder','tool-metrics','tool-layout')),1,path)
+        for slug in ('quebec','northwest-territories','british-columbia'):
+            self.assertIn('/waternotice/'+slug+'/',(root/'sitemap.xml').read_text())
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

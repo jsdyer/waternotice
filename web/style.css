@@ -16,3 +16,15 @@ main>details>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:
 #active .record{border-left:4px solid #a75a16}
 #lifted .record{border-left:4px solid #537283}
 .record:target{outline:3px solid #265c86;outline-offset:3px;scroll-margin-top:1rem}
+
+.regional{max-width:54rem}
+.regional-row{padding:1rem;background:white;border:1px solid var(--line);margin:1rem 0;overflow-wrap:anywhere;scroll-margin-top:5rem}
+.regional-row:target{border:3px solid var(--accent)}
+.regional-row h2{margin:.1rem 0 .6rem;font-size:1.22rem}
+.regional-row[hidden],#regional-filter[hidden],#regional-matches[hidden]{display:none}
+.measure{display:grid;grid-template-columns:minmax(8rem,11rem) 1fr;align-items:center;gap:.4rem;margin:.45rem 0;font-variant-numeric:tabular-nums}
+.scale{height:.85rem;background:#edf1f2}
+.scale i{display:block;height:100%;background:#176253}
+.scale.avoid i{background:#993e20}
+#regional-filter input{max-width:100%;min-height:44px}
+#regional-matches{padding:.9rem 1rem;background:#edf6f3;border-left:4px solid #176253}

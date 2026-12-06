@@ -53,6 +53,17 @@ def main():
         link.click()
         assert page.locator('article:target').count()==1
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
+    page.locator('#clear').click()
+    for query,slug in [('Montreal','quebec'),('Hay River','northwest-territories'),('Langley','british-columbia')]:
+        page.locator('#query').fill(query)
+        page.locator('#regional-matches a').first.click()
+        assert '/'+slug+'/' in page.url
+        page.locator('#place').fill(query)
+        assert page.locator('.regional-row:visible').count()>0
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
+        page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
     assert not errors,errors;browser.close()
   finally:server.shutdown()
 if __name__=='__main__':main()

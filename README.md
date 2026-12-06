@@ -3,8 +3,16 @@
 [Open the tool](https://coolcode.ca/waternotice/).
 
 <!-- coolcode:guide -->
-Try Rocky Harbour. Two notices can cover Gull Pond at once. Match the issue date before reading a lift. Search all saved editions for earlier records and check the supplier for instructions today.
+Try Gaspé for Québec regional counts, Hay River for past territorial lifts or Langley for Fraser Health. These links appear separately from the five provincial notice lists. Try Rocky Harbour. Two notices can cover Gull Pond at once. Match the issue date before reading a lift. Search all saved editions for earlier records and check the supplier for instructions today.
 <!-- /coolcode:guide -->
+
+## Additional regional sources
+
+- [Québec](https://coolcode.ca/waternotice/quebec/) shows CoolCode municipal totals calculated from the [17 official regional lists](https://www.quebec.ca/agriculture-environnement-et-ressources-naturelles/eau/potable-usees-pluviales/eau-potable/qualite-eau-potable/avis-ebullition-avis-non-consommation/liste-avis-ebullition-non-consommation). Consult each original list for systems and dates. [Provincial copyright](https://www.quebec.ca/droit-auteur). The daily refresh checks both table types in every region and validates the image markers that distinguish boil and non-consumption entries. An incomplete check retains the previous dated totals and displays a warning. This summary has no lifting history. Run `python3 scripts/quebec.py` to check it separately.
+- [Northwest Territories](https://coolcode.ca/waternotice/northwest-territories/) compares elapsed days for selected past advisories from the [GNWT archive](https://www.hss.gov.nt.ca/en/services/boil-water-advisories/past-boil-water-advisories). Review the dates and update `web/data/northwest.json` manually. Preserve the Sambaa K’e date discrepancy note.
+- [British Columbia](https://coolcode.ca/waternotice/british-columbia/) links to the five regional authorities and FNHA. Update examples in `scripts/regions.py` against [HealthLink BC](https://www.healthlinkbc.ca/health-library/public-health-alerts). These are referrals only.
+
+The main search suggests these regional pages when the province filter is clear. Their different units and dates stay outside the individual-notice CSV, retained captures and capture counts.
 
 ## Data and boundaries
 
