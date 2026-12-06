@@ -11,3 +11,8 @@ main{overflow-wrap:anywhere}h1{margin-top:0}.intro{margin-bottom:.4rem}.notice{p
 @media(max-width:950px){.filters{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.filters,.lookup{grid-template-columns:1fr}.filters{gap:.5rem}.actions{gap:.4rem}.intro{font-size:1rem}header{flex-direction:row;flex-wrap:wrap}.search-panel{padding:.8rem}}
 main>details>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}
+
+.isc-jumps a{display:inline-block;padding:.5rem .15rem}
+#active .record{border-left:4px solid #a75a16}
+#lifted .record{border-left:4px solid #537283}
+.record:target{outline:3px solid #265c86;outline-offset:3px;scroll-margin-top:1rem}

@@ -46,3 +46,5 @@ python3 -m http.server 8000 --directory dist
 The build is offline. Collection validates all provincial reports before writing a new capture. If any required source cannot be read, the daily workflow stops before replacing the previous edition. Check report dates separately from retrieval time. GitHub Actions refreshes daily and accepts manual dispatch, commits changed captures with the Actions bot identity and publishes through Pages. The separate schedule guard and independent CoolCode watchdog protect scheduling and monitor retrieval age; source edition is a different freshness measure.
 
 Push native changes directly to this repository with author **and** committer `911357+jsdyer@users.noreply.github.com`. Preserve the working GitHub authorization. No ZIP handoff. After a successful Pages run, synchronize the hub catalogue, README guide, sitemap and watchdog registry following the hub's tool lifecycle.
+
+ISC community pages count and separate records marked active and lifted in the dated source edition. Each advisory has a direct fragment link using its publisher ID. A link can disappear if the publisher removes that record in a later edition.

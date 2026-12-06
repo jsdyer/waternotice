@@ -70,7 +70,8 @@ def card(r):
         dates.append(('Lifted', r['lifted']))
     terms = ''.join(f'<dt>{label}</dt><dd>{escape(value or "Date not supplied")}</dd>' for label, value in dates)
     return (f'<article class="record" id="{escape(r["id"])}"><h3>{escape(r["system"])}</h3>'
-            f'<p>{escape(r["kind"])} · {escape(r["status"])} in the source edition</p><dl>{terms}</dl></article>')
+            f'<p>{escape(r["kind"])} · {escape(r["status"])} in the source edition</p><dl>{terms}</dl>'
+            f'<a href="#{escape(r["id"])}">Link to this advisory · {escape(r["id"])}</a></article>')
 
 
 def generate(stage, tool):
@@ -105,10 +106,21 @@ def generate(stage, tool):
         first = rows[0]
         name, province = first['community'], first['province']
         title = f'{name}, {province} drinking water advisory history'
-        unit = 'record' if len(rows) == 1 else 'records'
-        description = f'{len(rows)} long-term advisory {unit} for named water systems at {name} in the ISC edition of {edition}.'
-        entries = ''.join(card(r) for r in sorted(rows, key=lambda r:r['issued'], reverse=True))
-        write(code, title, description, entries + f'<p>{SCOPE}</p><a href="../">Browse all communities in the ISC list</a>')
+        counts = Counter(r['status'] for r in rows)
+        description = (f'In its {edition} edition, Indigenous Services Canada listed {counts["Active"]} active '
+                       f'and {counts["Lifted"]} lifted long-term advisories for named water systems at {name}.')
+        sections = []
+        jumps = []
+        for status in ('Active', 'Lifted'):
+            records = sorted((r for r in rows if r['status']==status), key=lambda r:r['issued'], reverse=True)
+            if not records:
+                continue
+            key = status.lower()
+            jumps.append(f'<a href="#{key}">{status} ({len(records)})</a>')
+            sections.append(f'<section id="{key}"><h2>{status} in the {edition} edition</h2>'
+                            + ''.join(card(r) for r in records) + '</section>')
+        nav = '<p class="isc-jumps">' + ' · '.join(jumps + [f'<a href="{SOURCE}">Check the official ISC map</a>']) + '</p>'
+        write(code, title, description, nav + ''.join(sections) + f'<p>{SCOPE}</p><a href="../">Browse all communities in the ISC list</a>')
         label = f'{name} ({len(rows)})'
         terms = ' '.join(sorted({r['system'] for r in rows} | {r['status'] for r in rows} | {province, name}))
         listings[province].append(f'<li data-search="{escape(terms, quote=True)}"><a href="./{code}/">{escape(label)}</a></li>')

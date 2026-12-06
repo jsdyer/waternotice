@@ -47,6 +47,12 @@ def main():
     page.wait_for_function("document.querySelector('#status').textContent.includes('predates Nova Scotia')")
     page.get_by_role('link',name='Rocky Harbour notice history',exact=True).click()
     assert 'Gull Pond' in page.locator('main').inner_text()
+    for code in ('149','153'):
+        page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/isc/{code}/')
+        link=page.locator('article a[href^="#isc-"]').first
+        link.click()
+        assert page.locator('article:target').count()==1
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors;browser.close()
   finally:server.shutdown()
 if __name__=='__main__':main()
