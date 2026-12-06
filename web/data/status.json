@@ -18,5 +18,7 @@
     "ns-supplies": 30,
     "nb-orders": 2,
     "nb-past": 169
-  }
+  },
+  "ns_checked_at": "2026-12-06T01:44:02.681155+00:00",
+  "unavailable": []
 }

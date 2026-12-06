@@ -84,7 +84,8 @@ function render(){
   let note=current.id==='history'?'All saved editions, showing each entry as last seen.':
     'Saved '+date(current.retrieved_at)+'.';
   if(current.id!=='history'&&!current.sources.some(s=>s.id==='nl-listed'))note+=' This capture predates Newfoundland and Labrador coverage.';
-  if(current.id!=='history'&&!current.sources.some(s=>s.id==='ns-supplies'))note+=' This capture predates Nova Scotia and New Brunswick coverage.';
+  if(current.sources?.some(s=>s.id==='ns-outage'))note+=' Nova Scotia reported an outage. This capture has no Nova Scotia observations. Choose All saved editions for earlier entries.';
+  else if(current.id!=='history'&&!current.sources.some(s=>s.id==='ns-supplies'))note+=' This capture predates Nova Scotia and New Brunswick coverage.';
   if(province==='NS')note+=' Check the named facility. A notice can be limited to one supply.';
   if(province==='NB')note+=' Past order tables start with 2020 and can include earlier issue dates. Check the affected streets and any Do Not Drink restriction.';
   if(province==='NL'||/rocky harbour|gull pond/i.test(query))note+=' NL lifting reports cover 30 days. Our saved editions begin in December 2026, so earlier short orders may be missing.';

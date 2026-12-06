@@ -88,6 +88,29 @@ class BuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "collides"):
             build(self.root)
 
+    def test_outage_preserves_last_observation_and_guide_dates(self):
+        data=self.root/'web/data'
+        index=json.loads((data/'index.json').read_text())
+        latest=json.loads((data/'captures'/(index['latest']+'.json')).read_text())
+        previous=latest['retrieved_at']
+        latest.update(id='outage',retrieved_at='2027-01-01T01:00:00+00:00')
+        latest['records']=[r for r in latest['records'] if r['province']!='NS']
+        latest['sources']=[dict(s,id='ns-outage') if s['id']=='ns-supplies' else s for s in latest['sources']]
+        (data/'captures/outage.json').write_text(json.dumps(latest))
+        index['captures'].append(dict(id='outage',retrieved_at=latest['retrieved_at'],count=len(latest['records'])))
+        index['latest']='outage'
+        (data/'index.json').write_text(json.dumps(index))
+        (data/'status.json').write_text(json.dumps(dict(ns_checked_at=previous)))
+        build(self.root)
+        root=self.root/'dist'
+        self.assertIn('latest capture excludes Nova Scotia',(root/'index.html').read_text())
+        guide=next((root/'communities').glob('*fall-river*/index.html')).read_text()
+        self.assertIn('earlier successful capture',guide)
+        self.assertIn(previous[:10],guide)
+        archive=json.loads((root/'data/history.json').read_text())
+        self.assertNotIn('ns-supplies',archive['dates'][-1]['coverage'])
+        self.assertTrue(all(r['capture']!='outage' for r in archive['records'] if r['province']=='NS'))
+
     def test_shared_navigation_after_all_generators(self):
         build(self.root)
         root=self.root/'dist'

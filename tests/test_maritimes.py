@@ -40,6 +40,16 @@ def past():
 
 
 class MaritimeTests(unittest.TestCase):
+    def test_only_explicit_outage_can_omit_ns(self):
+        from maritimes import ns_capture
+        outage=b'<dl class="boil-error"><dt>Advisory data outage:</dt><dd>We are currently experiencing an outage with the boil water advisory data.</dd></dl>'
+        rows,source=ns_capture(outage)
+        self.assertEqual((rows,source['id']),([], 'ns-outage'))
+        self.assertEqual(ns_capture(ns())[1]['id'],'ns-supplies')
+        for invalid in (b'No tables',outage+b'<table></table>'):
+            with self.assertRaises(ValueError):
+                ns_capture(invalid)
+
     def test_facility_and_removal(self):
         rows,source=parse_ns(ns())
         self.assertEqual(source['edition'],'2026-11-04')

@@ -63,7 +63,20 @@ def main():
     path=captures/(digest+'.json');index_path=data/'index.json';index=json.loads(index_path.read_text())if index_path.exists()else{'captures':[]}
     if not path.exists():
         capture=dict(id=digest,retrieved_at=now,sources=sources,records=rows);path.write_text(json.dumps(capture,ensure_ascii=False,indent=1)+'\n');index['captures'].append(dict(id=digest,retrieved_at=now,count=len(rows)))
-    index.update(latest=digest,checked_at=now,record_count=len(rows));index_path.write_text(json.dumps(index,indent=2)+'\n');(data/'status.json').write_text(json.dumps(dict(checked_at=now,record_count=len(rows),source_editions={s['id']:s['edition']for s in sources},source_counts={s['id']:sum(r['source_id']==s['id'] for r in rows) for s in sources}),indent=2)+'\n');print(f'{len(sk)} Saskatchewan + {len(mb)} Manitoba + {len(nl)} Newfoundland and Labrador + {len(atlantic)} Nova Scotia and New Brunswick records; {len(index["captures"])} retained capture(s).')
+    index.update(latest=digest,checked_at=now,record_count=len(rows))
+    index_path.write_text(json.dumps(index,indent=2)+'\n')
+    status_path=data/'status.json'
+    previous=json.loads(status_path.read_text()) if status_path.exists() else {}
+    outage=any(s['id']=='ns-outage' for s in sources)
+    if outage and 'ns-supplies' not in previous.get('source_editions',{}) and not previous.get('ns_checked_at'):
+        raise ValueError('No previously verified Nova Scotia edition')
+    last_ns=previous.get('ns_checked_at',previous.get('checked_at')) if outage else now
+    status=dict(checked_at=now,ns_checked_at=last_ns,unavailable=['ns-supplies'] if outage else [],
+                record_count=len(rows),source_editions={s['id']:s['edition'] for s in sources},
+                source_counts={s['id']:sum(r['source_id']==s['id'] for r in rows)
+                               for s in sources if s['id']!='ns-outage'})
+    status_path.write_text(json.dumps(status,indent=2)+'\n')
+    print(f'{len(rows)} provincial records. {len(index["captures"])} retained captures.')
     # This independent regional summary is outside the retained notice captures.
     target=data/'quebec.json'
     try:

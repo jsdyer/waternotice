@@ -42,6 +42,7 @@ def generate(stage,tool):
     captures=sorted((json.loads((data/'captures'/(entry['id']+'.json')).read_text())
                      for entry in index['captures']),key=lambda c:c['retrieved_at'])
     latest=next(c for c in captures if c['id']==index['latest'])
+    ns_outage=any(s['id']=='ns-outage' for s in latest['sources'])
     config=json.loads((stage/'config.json').read_text())
     saved=archive(captures)
     (data/'history.json').write_text(json.dumps(saved,ensure_ascii=False,separators=(',',':')))
@@ -55,9 +56,11 @@ def generate(stage,tool):
         retained=[r for r in saved['records'] if matches(r)]
         if not retained:
             raise ValueError('Guide never has source records: '+guide['slug'])
-        current=sorted((r for r in retained if r['capture']==latest['id']),key=lambda r:r['issued'],reverse=True)
+        unavailable=ns_outage and guide['province']=='NS'
+        observed=history[-1][0] if unavailable else latest
+        current=sorted((r for r in retained if r['capture']==observed['id']),key=lambda r:r['issued'],reverse=True)
         current.sort(key=lambda r:bool(r.get('lifted')))
-        older=[r for r in retained if r['capture']!=latest['id']]
+        older=[r for r in retained if r['capture']!=observed['id']]
         folder=stage/'communities'/guide['slug']
         folder.mkdir(parents=True)
         route=tool['url']+'communities/'+guide['slug']+'/'
@@ -75,8 +78,11 @@ These are dated records. A lift applies only to the notice with that issue date.
             body+='<p>Check the named facility and supply. A match can be limited to one property. Search results include neighbouring places with the same words in their names.</p>'
         elif guide['province']=='NB':
             body+='<p>The latest lists include past orders from 2020 onward. Check the exact streets or system named. A blank Do Not Drink field gives no answer about that restriction.</p>'
+        if unavailable:
+            body+='<p class="notice">Nova Scotia reported a data outage at the latest check. The records below come from the earlier successful capture shown. Confirm current instructions with the supplier.</p>'
+            query+='&amp;capture='+observed['id']
         body+=f'''<p><a href="../../?{query}">Search this community and change the capture</a> · <a href="records.json">Download capture history</a></p>
-<h2>Latest saved lists · {h(latest['retrieved_at'][:10])} UTC</h2>'''
+<h2>Latest available for this source · {h(observed['retrieved_at'][:10])} UTC</h2>'''
         body+='<div class="results">'+(''.join(card(r) for r in current) or '<p>No matching record in the latest capture. This does not establish clearance.</p>')+'</div>'
         if older:
             body+='<h2>Earlier entries absent from the latest lists</h2><p>Each card shows the last edition in which we saw this entry. Absence alone does not establish a lifting date.</p><div class="results">'
@@ -86,7 +92,7 @@ These are dated records. A lift applies only to the notice with that issue date.
             link='../../?'+query+'&amp;capture='+c['id']
             body+=f'<li><a href="{link}">{h(c["retrieved_at"][:16].replace("T"," "))} UTC</a> · {len(rows)} matching records</li>'
         body+='</ul><p>History begins when we first collected this source. Earlier notices or short-lived changes may be missing.</p>'
-        body+=sources(dict(sources=[s for s in latest['sources'] if s['id'].startswith(guide['province'].lower()+'-')]))
+        body+=sources(dict(sources=[s for s in observed['sources'] if s['id'].startswith(guide['province'].lower()+'-')]))
         body+='<p><a href="https://coolcode.ca/welllayers/">Well Layers</a> · <a href="https://coolcode.ca/inspectiontrail/">Inspection Trail</a> · <a href="https://coolcode.ca/field-notes/provincial-records-without-false-equivalence/">Reading provincial records</a></p>'
         page='<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' · Water Notice</title><meta name="description" content="'+h(title+' with issue dates, affected supplies and links to the provincial records.')+'"><link rel="stylesheet" href="../../style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="waternotice"><header><a href="../../">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p data-coolcode-commitments>No account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'+body+'</main></body></html>'
         (folder/'index.html').write_text(add_search_metadata(page,dict(tool,title=title,description=title+' with dated original source records.',url=route)))
@@ -95,6 +101,12 @@ These are dated records. A lift applies only to the notice with that issue date.
         links.append('<li><a href="./communities/'+guide['slug']+'/">'+h(title)+'</a></li>')
     path=stage/'index.html'
     text=path.read_text().replace('<!-- capture-summary -->','<small>Provincial lists last checked '+h(index['checked_at'][:16].replace('T',' '))+' UTC. Each result gives the source edition.</small>')
+    if ns_outage:
+        status=json.loads((data/'status.json').read_text())
+        warning=('<p class="notice"><strong>Nova Scotia reported an advisory data outage.</strong> '
+                 'The latest capture excludes Nova Scotia. The last successful check was '+h(status['ns_checked_at'][:10])+
+                 ' UTC. <a href="?province=NS&amp;capture=history">Search earlier Nova Scotia notices</a> and confirm current instructions locally.</p>')
+        text=text.replace('<main>', '<main>'+warning,1)
     text=text.replace('<!-- source-summary -->',sources(latest)).replace('<!-- guide-links -->','<ul>'+''.join(links)+'</ul>')
     path.write_text(text)
     (stage/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+h(u)+'</loc></url>' for u in urls)+'</urlset>')

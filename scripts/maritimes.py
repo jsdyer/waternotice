@@ -174,8 +174,21 @@ def parse_nb(raw,past):
                         ' A blank Do Not Drink field gives no answer. Check local instructions.')
 
 
+def ns_capture(raw):
+    # Only accept the province's explicit outage page. Unknown layouts still fail.
+    if (b'class="boil-error"' in raw and b'Advisory data outage:' in raw and
+            b'currently experiencing an outage with the boil water advisory data' in raw and
+            b'<table' not in raw.lower()):
+        print('::warning::Nova Scotia reports an advisory data outage. This capture excludes that source.')
+        return [],dict(id='ns-outage',title='Nova Scotia advisory data unavailable',
+                       edition='Publisher reported an outage',url=NS,licence=NS_TERMS,
+                       scope='No Nova Scotia supplies were checked in this capture. See all saved editions for earlier records and confirm instructions locally.',
+                       sha256=fingerprint('Nova Scotia publisher outage'),hash_scope='outage status')
+    return parse_ns(raw)
+
+
 def collect(fetch):
-    groups = [parse_ns(fetch(NS)),parse_nb(fetch(NB),False),parse_nb(fetch(PAST),True)]
+    groups = [ns_capture(fetch(NS)),parse_nb(fetch(NB),False),parse_nb(fetch(PAST),True)]
     rows = [r for batch,_ in groups for r in batch]
     check(len({r['id'] for r in rows})==len(rows),'Conflicting listed and ended orders')
     return rows,[s for _,s in groups]
