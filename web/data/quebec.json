@@ -1,9 +1,9 @@
 {
-  "checked": "2026-12-06",
+  "checked": "2026-12-07",
   "regions": [
     {
       "region": "Bas-Saint-Laurent",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=1",
       "places": {
         "Rimouski": [
@@ -22,7 +22,7 @@
     },
     {
       "region": "Saguenay—Lac-Saint-Jean",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=2",
       "places": {
         "Sainte-Rose-du-Nord": [
@@ -33,7 +33,7 @@
     },
     {
       "region": "Capitale-Nationale",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=3",
       "places": {
         "Saint-Jean-de-l'Île-d'Orléans": [
@@ -44,7 +44,7 @@
     },
     {
       "region": "Mauricie",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=4",
       "places": {
         "La Tuque": [
@@ -63,7 +63,7 @@
     },
     {
       "region": "Estrie",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=5",
       "places": {
         "Cookshire-Eaton": [
@@ -114,13 +114,13 @@
     },
     {
       "region": "Montréal",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=6",
       "places": {}
     },
     {
       "region": "Outaouais",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=7",
       "places": {
         "Chelsea": [
@@ -139,7 +139,7 @@
     },
     {
       "region": "Abitibi-Témiscamingue",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=8",
       "places": {
         "Barraute": [
@@ -170,7 +170,7 @@
     },
     {
       "region": "Côte-Nord",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=9",
       "places": {
         "Côte-Nord-du-Golfe-du-Saint-Laurent": [
@@ -185,13 +185,13 @@
     },
     {
       "region": "Nord-du-Québec",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=10",
       "places": {}
     },
     {
       "region": "Gaspésie—Îles-de-la-Madeleine",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=11",
       "places": {
         "Gaspé": [
@@ -222,7 +222,7 @@
     },
     {
       "region": "Chaudière-Appalaches",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=12",
       "places": {
         "Beaulac-Garthby": [
@@ -245,13 +245,13 @@
     },
     {
       "region": "Laval",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=13",
       "places": {}
     },
     {
       "region": "Lanaudière",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=14",
       "places": {
         "Saint-Calixte": [
@@ -274,7 +274,7 @@
     },
     {
       "region": "Laurentides",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=15",
       "places": {
         "La Minerve": [
@@ -313,7 +313,7 @@
     },
     {
       "region": "Montérégie",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=16",
       "places": {
         "Rigaud": [
@@ -328,7 +328,7 @@
     },
     {
       "region": "Centre-du-Québec",
-      "edition": "2026-12-05",
+      "edition": "2026-12-07",
       "url": "https://www.environnement.gouv.qc.ca/eau/potable/avisebullition/transit.asp?tag=17",
       "places": {
         "Drummondville": [
