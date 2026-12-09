@@ -74,9 +74,14 @@
       "id": "acb2b27452248638bdb0",
       "retrieved_at": "2026-12-08T15:59:38.727105+00:00",
       "count": 546
+    },
+    {
+      "id": "d53be2ace860b707fc94",
+      "retrieved_at": "2026-12-09T00:18:44.598337+00:00",
+      "count": 542
     }
   ],
-  "latest": "acb2b27452248638bdb0",
-  "checked_at": "2026-12-08T15:59:38.727105+00:00",
-  "record_count": 546
+  "latest": "d53be2ace860b707fc94",
+  "checked_at": "2026-12-09T00:18:44.598337+00:00",
+  "record_count": 542
 }
