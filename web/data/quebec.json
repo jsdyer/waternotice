@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-09",
+  "checked": "2026-12-10",
   "regions": [
     {
       "region": "Bas-Saint-Laurent",
@@ -161,10 +161,6 @@
         "Sainte-Gertrude-Manneville": [
           0,
           1
-        ],
-        "Senneterre": [
-          1,
-          0
         ]
       }
     },
