@@ -94,9 +94,14 @@
       "id": "3e3aa9bc00b44f95a027",
       "retrieved_at": "2026-12-10T21:57:11.166295+00:00",
       "count": 536
+    },
+    {
+      "id": "ba8b3c9cf99a198d0fea",
+      "retrieved_at": "2026-12-11T06:47:57.317569+00:00",
+      "count": 534
     }
   ],
-  "latest": "3e3aa9bc00b44f95a027",
-  "checked_at": "2026-12-10T21:57:11.166295+00:00",
-  "record_count": 536
+  "latest": "ba8b3c9cf99a198d0fea",
+  "checked_at": "2026-12-11T06:47:57.317569+00:00",
+  "record_count": 534
 }

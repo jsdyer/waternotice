@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-10",
+  "checked": "2026-12-11",
   "regions": [
     {
       "region": "Bas-Saint-Laurent",
@@ -303,7 +303,7 @@
         ],
         "Sainte-Anne-des-Plaines": [
           0,
-          2
+          1
         ]
       }
     },
