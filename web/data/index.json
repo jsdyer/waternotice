@@ -119,9 +119,14 @@
       "id": "acf4b52281c84012c8de",
       "retrieved_at": "2026-12-14T15:50:28.802950+00:00",
       "count": 531
+    },
+    {
+      "id": "edab5bb425171163af3d",
+      "retrieved_at": "2026-12-15T10:59:09.229660+00:00",
+      "count": 528
     }
   ],
-  "latest": "acf4b52281c84012c8de",
-  "checked_at": "2026-12-14T15:50:28.802950+00:00",
-  "record_count": 531
+  "latest": "edab5bb425171163af3d",
+  "checked_at": "2026-12-15T10:59:09.229660+00:00",
+  "record_count": 528
 }
