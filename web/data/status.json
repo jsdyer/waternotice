@@ -1,16 +1,14 @@
 {
-  "checked_at": "2026-12-16T06:47:32.477216+00:00",
-  "ns_checked_at": "2026-12-15T16:07:39.347713+00:00",
-  "unavailable": [
-    "ns-supplies"
-  ],
-  "record_count": 503,
+  "checked_at": "2026-12-16T15:56:18.234525+00:00",
+  "ns_checked_at": "2026-12-16T15:56:18.234525+00:00",
+  "unavailable": [],
+  "record_count": 530,
   "source_editions": {
     "sk-wsa": "Tue, 15 Dec 2026 13:07:52 CST",
-    "mb-public-bwa": "2026-12-11T22:56:54.645000+00:00",
+    "mb-public-bwa": "2026-12-16T13:45:52.790000+00:00",
     "nl-listed": "2026-12-15",
     "nl-lifted": "2026-12-15",
-    "ns-outage": "Publisher reported an outage",
+    "ns-supplies": "2026-12-16",
     "nb-orders": "2026-10-15",
     "nb-past": "No single edition date supplied"
   },
@@ -19,6 +17,7 @@
     "mb-public-bwa": 49,
     "nl-listed": 201,
     "nl-lifted": 30,
+    "ns-supplies": 27,
     "nb-orders": 2,
     "nb-past": 169
   }
