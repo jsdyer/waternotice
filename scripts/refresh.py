@@ -2,9 +2,9 @@
 import datetime as dt,hashlib,json,re,subprocess,tempfile,urllib.request
 from pathlib import Path
 if __package__:
-    from . import newfoundland, maritimes, quebec
+    from . import newfoundland, maritimes, quebec, nl_nonconsumption
 else:
-    import newfoundland, maritimes, quebec
+    import newfoundland, maritimes, quebec, nl_nonconsumption
 ROOT=Path(__file__).resolve().parents[1]
 SK='https://waterquality.saskatchewan.ca/GoCReports/EnvActive.pdf'
 MB='https://services.arcgis.com/mMUesHYPkXjaFGfS/arcgis/rest/services/Current_BWAPWS/FeatureServer/0'
@@ -57,6 +57,9 @@ def main():
     sources=[dict(id='sk-wsa',title='Saskatchewan WSA / Environment active advisories',edition=edition,url=SK,scope='WSA / Environment regulated systems only. Saskatchewan Health Authority systems and unlisted private wells are outside this capture.',licence='© Government of Saskatchewan. Reproduced accurately for non-commercial use; https://www.saskatchewan.ca/Copyright',sha256=hashlib.sha256(pdf).hexdigest()),dict(id='mb-public-bwa',title='Manitoba public water systems: current BWA layer',edition=mb_edition,url=MB,scope='Public-system boil-water advisories only. Avoidance advisories, semi-public systems and private wells are outside this layer.',licence='Government of Manitoba — Manitoba Open Data Licence; https://www.gov.mb.ca/legal/copyright.html',sha256=hashlib.sha256(mb_raw).hexdigest())]
     nl, nl_sources = newfoundland.collect(fetch)
     sources.extend(nl_sources)
+    nca, nca_source = nl_nonconsumption.collect(fetch)
+    sources.append(nca_source)
+    nl.extend(nca)
     atlantic, atlantic_sources = maritimes.collect(fetch)
     sources.extend(atlantic_sources)
     rows=sorted(sk+mb+nl+atlantic,key=lambda r:(r['province'],r['name'],r['issued']));digest=hashlib.sha256(json.dumps([sources,rows],sort_keys=True).encode()).hexdigest()[:20];data=ROOT/'web/data';captures=data/'captures';captures.mkdir(parents=True,exist_ok=True)

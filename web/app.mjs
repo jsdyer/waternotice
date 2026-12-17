@@ -84,6 +84,7 @@ function render(){
   let note=current.id==='history'?'All saved editions, showing each entry as last seen.':
     'Saved '+date(current.retrieved_at)+'.';
   if(current.id!=='history'&&!current.sources.some(s=>s.id==='nl-listed'))note+=' This capture predates Newfoundland and Labrador coverage.';
+  if(current.id!=='history'&&current.sources.some(s=>s.id==='nl-listed')&&!current.sources.some(s=>s.id==='nl-nca'))note+=' This capture excludes NL non-consumption advisories. Check the original list.';
   if(current.sources?.some(s=>s.id==='ns-outage'))note+=' Nova Scotia reported an outage. This capture has no Nova Scotia observations. Choose All saved editions for earlier entries.';
   else if(current.id!=='history'&&!current.sources.some(s=>s.id==='ns-supplies'))note+=' This capture predates Nova Scotia and New Brunswick coverage.';
   if(province==='NS')note+=' Check the named facility. A notice can be limited to one supply.';
