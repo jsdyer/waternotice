@@ -56,3 +56,5 @@ The build is offline. Collection validates all provincial reports before writing
 Push native changes directly to this repository with author **and** committer `911357+jsdyer@users.noreply.github.com`. Preserve the working GitHub authorization. No ZIP handoff. After a successful Pages run, synchronize the hub catalogue, README guide, sitemap and watchdog registry following the hub's tool lifecycle.
 
 ISC community pages count and separate records marked active and lifted in the dated source edition. Each advisory has a direct fragment link using its publisher ID. A link can disappear if the publisher removes that record in a later edition.
+
+The community field accepts input while saved lists are opening. A new search takes precedence over the older query in a shared link. The browser test delays the index, enters Grates Cove on a Newfoundland and Labrador link, then checks both results and the updated URL.

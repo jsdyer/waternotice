@@ -113,9 +113,16 @@ async function load(id){
   }catch(e){if(ticket===token)$('status').textContent=e.message}
 }
 async function start(){
+  const p=new URLSearchParams(location.search);
+  // Preserve early typing, including a deliberate clear during a slow download.
+  const input=$('query'), submit=$('search-form').querySelector('button');
+  let edited=input.value!==input.defaultValue;
+  if(!edited && p.has('q'))input.value=p.get('q');
+  input.oninput=()=>{edited=true};
+  $('search-form').onsubmit=e=>e.preventDefault();
+  if(!$('state').value && ['listed','lifted'].includes(p.get('state')))$('state').value=p.get('state');
   const [idx,res]=await Promise.all([get('index'),fetch('./config.json')]);
   index=idx;config=await res.json();
-  const p=new URLSearchParams(location.search);
   const wanted=p.get('capture');
   const period=wanted==='history'||index.captures.some(c=>c.id===wanted)?wanted:index.latest;
   choices('capture',[[index.latest,'Latest saved lists'],['history','All saved editions'],...index.captures.slice().reverse().filter(c=>c.id!==index.latest).map(c=>[c.id,date(c.retrieved_at)])],period);
@@ -123,8 +130,8 @@ async function start(){
   const latest=await get('captures/'+index.latest);
   const types=[...new Set([...Object.keys(kinds),...latest.records.map(r=>r.kind)])].sort();
   choices('kind',types.map(k=>[k,kinds[k]?k+' · '+kinds[k]:k]),p.get('kind'),'All types');
-  $('state').value=['listed','lifted'].includes(p.get('state'))?p.get('state'):'';
-  $('query').value=p.get('q')??config.default_query;
+  if(!edited && !p.has('q'))input.value=config.default_query;
+  submit.disabled=false;
   $('search-form').onsubmit=e=>{e.preventDefault();render();($('regional-matches').hidden?$('status'):$('regional-matches')).scrollIntoView({block:'nearest'})};
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;

@@ -14,6 +14,24 @@ def main():
   try:
    with sync_playwright()as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROME_BIN'));page=browser.new_page(viewport={'width':1280,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/assets/tool-metrics.js',lambda r:r.fulfill(status=200,body=''))
+    # A visitor can finish a search before a saved edition has downloaded.
+    slow=browser.new_page(viewport={'width':360,'height':800})
+    slow.route('**/assets/tool-metrics.js',lambda r:r.fulfill(status=200,body=''))
+    slow.add_init_script("""const real = window.fetch;
+      const gate = new Promise(ok => window.releaseIndex = ok);
+      window.fetch = async (...args) => {
+        if (String(args[0]).endsWith('data/index.json')) await gate;
+        return real(...args);
+      };""")
+    slow.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?province=NL&q=old')
+    slow.fill('#query','Grates Cove')
+    slow.evaluate('window.releaseIndex()')
+    slow.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    assert slow.input_value('#query')=='Grates Cove'
+    assert slow.input_value('#province')=='NL'
+    assert 'Grates Cove' in slow.inner_text('#results')
+    assert 'q=Grates+Cove' in slow.url
+    slow.close()
     first=json.loads((ROOT/'dist/data/index.json').read_text())['captures'][0]['id'];page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture={first}');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
     assert 'predates Newfoundland' in page.locator('#status').inner_text()
     page.locator('#query').fill('CANDLE LAKE');page.locator('#search-form button').first.click();assert page.locator('#results article').count()>=1;page.locator('#results summary').first.click();page.get_by_text('History begins with our first capture.',exact=False).first.wait_for()
