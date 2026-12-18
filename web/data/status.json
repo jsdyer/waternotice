@@ -1,15 +1,15 @@
 {
-  "checked_at": "2026-12-17T18:38:23.243674+00:00",
-  "ns_checked_at": "2026-12-17T18:38:23.243674+00:00",
+  "checked_at": "2026-12-18T18:22:43.516071+00:00",
+  "ns_checked_at": "2026-12-18T18:22:43.516071+00:00",
   "unavailable": [],
   "record_count": 543,
   "source_editions": {
     "sk-wsa": "Thu, 17 Dec 2026 10:38:39 CST",
     "mb-public-bwa": "2026-12-16T13:45:52.790000+00:00",
-    "nl-listed": "2026-12-16",
-    "nl-lifted": "2026-12-16",
+    "nl-listed": "2026-12-17",
+    "nl-lifted": "2026-12-17",
     "nl-nca": "2026-12-14",
-    "ns-supplies": "2026-12-17",
+    "ns-supplies": "2026-12-18",
     "nb-orders": "2026-10-15",
     "nb-past": "No single edition date supplied"
   },
