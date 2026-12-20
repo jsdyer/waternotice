@@ -2,6 +2,8 @@
 
 [Open the tool](https://coolcode.ca/waternotice/).
 
+Use Older and Newer beside Search period to step through saved editions with your filters intact. Latest returns to the newest saved edition. The timestamp identifies when the list was captured. Check the supplier for current instructions.
+
 <!-- coolcode:guide -->
 Try Gaspé for Québec regional counts, Hay River for past territorial lifts or Langley for Fraser Health. These links appear separately from the five provincial notice lists. Try Grates Cove in Newfoundland and Labrador with Do not drink selected; the non-consumption list is separate from boil notices. Try Rocky Harbour. Two notices can cover Gull Pond at once. Match the issue date before reading a lift. Search all saved editions for earlier records and check the supplier for instructions today.
 <!-- /coolcode:guide -->

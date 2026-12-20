@@ -34,6 +34,19 @@ def main():
     slow.close()
     first=json.loads((ROOT/'dist/data/index.json').read_text())['captures'][0]['id'];page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture={first}');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
     assert 'predates Newfoundland' in page.locator('#status').inner_text()
+    assert page.locator('#older').is_disabled()
+    page.fill('#query','Candle Lake')
+    page.click('#newer')
+    page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    assert page.input_value('#capture')!=first and page.input_value('#query')=='Candle Lake'
+    page.reload()
+    page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    assert page.input_value('#query')=='Candle Lake'
+    page.click('#latest')
+    page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    assert page.locator('#newer').is_disabled() and page.locator('#latest').is_disabled()
+    page.select_option('#capture',first)
+    page.wait_for_function("document.querySelector('#status').textContent.includes('predates Newfoundland')")
     page.locator('#query').fill('CANDLE LAKE');page.locator('#search-form button').first.click();assert page.locator('#results article').count()>=1;page.locator('#results summary').first.click();page.get_by_text('History begins with our first capture.',exact=False).first.wait_for()
     page.locator('#clear').click();page.locator('#capture').select_option(first);page.wait_for_function("document.querySelector('#status').textContent.includes('predates Newfoundland')");page.locator('#province').select_option('MB');page.locator('#query').fill('LEAF RAPIDS');page.locator('#search-form button').first.click();assert 'BWA' in page.locator('#results').inner_text()
     with page.expect_download()as download:page.locator('#export').click()
@@ -41,6 +54,8 @@ def main():
     page.locator('#query').fill('not a real system 999');page.locator('#search-form button').first.click();assert 'does not mean your water is safe' in page.locator('#results').inner_text();page.screenshot(path=str(screenshots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.get_by_role('button',name='Rocky Harbour, NL').click()
     page.wait_for_function("document.querySelector('#status').textContent.includes('All saved editions')")
+    assert page.locator('#older').is_disabled() and page.locator('#newer').is_disabled()
+    assert page.locator('#latest').is_enabled()
     assert '2026-08-11' in page.locator('#results').inner_text()
     assert '2026-11-20' in page.locator('#results').inner_text()
     page.locator('#state').select_option('lifted')

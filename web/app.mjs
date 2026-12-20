@@ -21,6 +21,7 @@ function record(r){
   const a=el('article');a.className='record';
   const badge=el('strong',r.lifted?'Lifted '+r.lifted+' · this notice only':'Listed in this source edition');
   badge.className='flag';
+  a.dataset.status=r.lifted?'lifted':'listed';
   a.append(badge,el('h3',r.name+' · '+r.province),el('p',r.title+' ('+r.kind+') · Issued '+r.issued),
     el('p',r.reason+(r.reason_code?' ('+r.reason_code+')':'')),el('p','Coverage · '+r.scope));
   if(r.operating_period)a.append(el('p',[r.region,r.operating_period].filter(Boolean).join(' · ')));
@@ -100,7 +101,19 @@ function render(){
   const p=new URLSearchParams({province,q:query,capture:current.id,kind,state});
   history.replaceState(null,'','?'+p+location.hash);
 }
+// A saved capture is a snapshot of the sources, not an advisory issue date.
+function showPeriod(id){
+  const place=index.captures.findIndex(row=>row.id===id);
+  const row=index.captures[place];
+  $('older').disabled=place<=0;
+  $('newer').disabled=place<0 || place===index.captures.length-1;
+  $('latest').disabled=id===index.latest;
+  $('stamp').textContent=row
+    ? 'Saved '+date(row.retrieved_at)+' · '+(place+1)+' of '+index.captures.length
+    : 'Across '+index.captures.length+' saved editions';
+}
 async function load(id){
+  showPeriod(id);
   const ticket=++token;
   current=null;$('results').replaceChildren();$('more').hidden=true;
   $('export').disabled=$('share').disabled=true;$('status').textContent='Opening the saved lists…';
@@ -136,6 +149,17 @@ async function start(){
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;
   $('capture').onchange=()=>load($('capture').value);
+  function stepEdition(offset){
+    const dropdown=$('capture');
+    const at=index.captures.findIndex(c=>c.id===dropdown.value);
+    const row=offset===0?index.captures.find(c=>c.id===index.latest):index.captures[at+offset];
+    if (!row || (at<0 && offset!==0)) return;
+    dropdown.value=row.id;
+    load(row.id);
+  }
+  $('older').onclick=()=>stepEdition(-1);
+  $('newer').onclick=()=>stepEdition(1);
+  $('latest').onclick=()=>stepEdition(0);
   function reset(query='',period=index.latest,province=''){
     $('query').value=query;
     for(const id of ['province','kind','state'])$(id).value='';
