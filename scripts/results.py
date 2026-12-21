@@ -93,6 +93,13 @@ These are dated records. A lift applies only to the notice with that issue date.
             body+=f'<li><a href="{link}">{h(c["retrieved_at"][:16].replace("T"," "))} UTC</a> · {len(rows)} matching records</li>'
         body+='</ul><p>History begins when we first collected this source. Earlier notices or short-lived changes may be missing.</p>'
         body+=sources(dict(sources=[s for s in observed['sources'] if s['id'].startswith(guide['province'].lower()+'-')]))
+        others = [g for g in config['guides'] if g['province'] == guide['province'] and g['slug'] != guide['slug']]
+        if others:
+            body += f'<h2>Other community guides in {h(guide["province"])}</h2><ul>'
+            body += ''.join(f'<li><a href="../{h(g["slug"])}/">{h(g["title"])}</a></li>'
+                            for g in sorted(others, key=lambda g: g['title'].casefold()))
+            body += '</ul>'
+        body += '<p><a href="../">Browse all provincial community guides</a></p>'
         body+='<p><a href="https://coolcode.ca/welllayers/">Well Layers</a> · <a href="https://coolcode.ca/inspectiontrail/">Inspection Trail</a> · <a href="https://coolcode.ca/field-notes/provincial-records-without-false-equivalence/">Reading provincial records</a></p>'
         page='<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+h(title)+' · Water Notice</title><meta name="description" content="'+h(title+' with issue dates, affected supplies and links to the provincial records.')+'"><link rel="stylesheet" href="../../style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="waternotice"><header><a href="../../">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main><p data-coolcode-commitments>No account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'+body+'</main></body></html>'
         (folder/'index.html').write_text(add_search_metadata(page,dict(tool,title=title,description=title+' with dated original source records.',url=route)))

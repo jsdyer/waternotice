@@ -21,6 +21,25 @@ class AdvisoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             isc.parse(feed)
 
+    def test_province_neighbours_and_ambiguous_names(self):
+        groups = {
+            '002': [dict(community='River & Lake', province='ON')],
+            '001': [dict(community='River & Lake', province='ON')],
+            '003': [dict(community='River & Lake', province='BC')],
+            '004': [dict(community='Shore', province='ON')],
+        }
+        labels, links = isc.browse_links(groups)
+        self.assertEqual(labels['001'], 'River & Lake (ISC 001)')
+        self.assertEqual(labels['002'], 'River & Lake (ISC 002)')
+        self.assertEqual(labels['003'], 'River & Lake')
+        self.assertIn('href="../001/">Previous · River &amp; Lake (ISC 001)', links['002'])
+        self.assertIn('href="../004/">Next · Shore', links['002'])
+        self.assertNotIn('href="../003/"', links['002'])
+        self.assertNotIn('Previous', links['001'])
+        self.assertNotIn('Next', links['004'])
+        self.assertEqual(links['003'].count('<a '), 1)
+        self.assertIn('href="../#province-BC"', links['003'])
+
     def test_edition_has_a_unique_page_for_each_community(self):
         from tempfile import TemporaryDirectory
         import shutil

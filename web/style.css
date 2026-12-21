@@ -12,6 +12,11 @@ main{overflow-wrap:anywhere}h1{margin-top:0}.intro{margin-bottom:.4rem}.notice{p
 @media(max-width:640px){.filters,.lookup{grid-template-columns:1fr}.filters{gap:.5rem}.actions{gap:.4rem}.intro{font-size:1rem}header{flex-direction:row;flex-wrap:wrap}.search-panel{padding:.8rem}}
 main>details>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}
 
+.history-links{gap:.5rem;margin:1.1rem 0}
+.history-links a{background:#fff;padding:.6rem .85rem;border:1px solid var(--line);border-radius:.45rem;min-height:44px}
+.history-links a:hover{background:var(--pale)}
+#isc-list section{scroll-margin-top:4.5rem}
+#isc-list section:target h2{color:var(--accent);border-left:4px solid var(--accent);padding-left:.6rem}
 .isc-jumps a{display:inline-block;padding:.5rem .15rem}
 #active .record{border-left:4px solid #a75a16}
 #lifted .record{border-left:4px solid #537283}

@@ -89,6 +89,20 @@ def main():
     page.wait_for_function("document.querySelector('#status').textContent.includes('predates Nova Scotia')")
     page.get_by_role('link',name='Rocky Harbour notice history',exact=True).click()
     assert 'Gull Pond' in page.locator('main').inner_text()
+    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/isc/')
+    page.locator('#isc-provinces a[href="#province-ON"]').click()
+    page.locator('#province-ON li a').first.click()
+    first_name=page.locator('h1').inner_text()
+    page.locator('.history-links a').first.click()
+    assert page.locator('h1').inner_text()!=first_name
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.locator('.history-links a[href="../#province-ON"]').click()
+    assert page.locator('#province-ON:target').count()==1
+    page.locator('#isc-query').fill('Weenusk')
+    assert page.locator('#isc-provinces').is_hidden()
+    assert page.locator('#isc-list li:visible').count()>0
+    page.locator('#isc-query').fill('')
+    assert page.locator('#isc-provinces').is_visible()
     for code in ('149','153'):
         page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/isc/{code}/')
         link=page.locator('article a[href^="#isc-"]').first

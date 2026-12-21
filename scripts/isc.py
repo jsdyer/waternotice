@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from html import escape
 from pathlib import Path
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree as ET
 
@@ -74,6 +75,33 @@ def card(r):
             f'<a href="#{escape(r["id"])}">Link to this advisory · {escape(r["id"])}</a></article>')
 
 
+def browse_links(groups):
+    """Keep alphabetical neighbours within one province and one ISC edition."""
+    provinces = defaultdict(list)
+    names = {}
+    for code, rows in groups.items():
+        provinces[rows[0]['province']].append(code)
+        names[code] = rows[0]['community']
+
+    links = {}
+    for province, codes in provinces.items():
+        codes.sort(key=lambda code: (names[code].casefold(), code))
+        repeated = Counter(names[code].casefold() for code in codes)
+        for code in codes:
+            if repeated[names[code].casefold()] > 1:
+                names[code] += f' (ISC {code})'
+        for index, code in enumerate(codes):
+            items = []
+            for direction, offset in [('Previous', -1), ('Next', 1)]:
+                if 0 <= index + offset < len(codes):
+                    other = codes[index + offset]
+                    items.append(f'<a href="../{escape(other)}/">{direction} · {escape(names[other])}</a>')
+            items.append(f'<a href="../#province-{quote(province, safe="")}">All {escape(province)} communities in this edition</a>')
+            links[code] = ('<nav class="history-links" aria-label="ISC histories by name in this province">'
+                           + ''.join(items) + '</nav>')
+    return names, links
+
+
 def generate(stage, tool):
     snapshot = json.loads((stage / 'data/isc.json').read_text())
     groups = defaultdict(list)
@@ -102,10 +130,11 @@ def generate(stage, tool):
         (folder / 'index.html').write_text(add_search_metadata(page, dict(tool, url=route, title=title, description=description)))
         ET.SubElement(ET.SubElement(sitemap.getroot(), ns+'url'), ns+'loc').text = 'https://coolcode.ca' + route
     listings = defaultdict(list)
-    for code, rows in sorted(groups.items(), key=lambda pair:pair[1][0]['community'].casefold()):
+    labels, links_by_code = browse_links(groups)
+    for code, rows in sorted(groups.items(), key=lambda pair:(pair[1][0]['community'].casefold(), pair[0])):
         first = rows[0]
         name, province = first['community'], first['province']
-        title = f'{name}, {province} drinking water advisory history'
+        title = f'{labels[code]}, {province} drinking water advisory history'
         counts = Counter(r['status'] for r in rows)
         description = (f'In its {edition} edition, Indigenous Services Canada listed {counts["Active"]} active '
                        f'and {counts["Lifted"]} lifted long-term advisories for named water systems at {name}.')
@@ -120,14 +149,17 @@ def generate(stage, tool):
             sections.append(f'<section id="{key}"><h2>{status} in the {edition} edition</h2>'
                             + ''.join(card(r) for r in records) + '</section>')
         nav = '<p class="isc-jumps">' + ' · '.join(jumps + [f'<a href="{SOURCE}">Check the official ISC map</a>']) + '</p>'
-        write(code, title, description, nav + ''.join(sections) + f'<p>{SCOPE}</p><a href="../">Browse all communities in the ISC list</a>')
-        label = f'{name} ({len(rows)})'
-        terms = ' '.join(sorted({r['system'] for r in rows} | {r['status'] for r in rows} | {province, name}))
+        write(code, title, description, nav + ''.join(sections) + f'<p>{SCOPE}</p>' + links_by_code[code]
+              + '<p><a href="../">Browse all communities in the ISC list</a></p>')
+        label = f'{labels[code]} ({len(rows)})'
+        terms = ' '.join(sorted({r['system'] for r in rows} | {r['status'] for r in rows} | {province, name, code}))
         listings[province].append(f'<li data-search="{escape(terms, quote=True)}"><a href="./{code}/">{escape(label)}</a></li>')
-    directory = ''.join(f'<section><h2>{escape(province)}</h2><ul>{"".join(links)}</ul></section>'
+    jumps = ''.join(f'<a href="#province-{quote(province, safe="")}">{escape(province)}</a>' for province in sorted(listings))
+    directory = ''.join(f'<section id="province-{escape(province)}"><h2>{escape(province)}</h2><ul>{"".join(links)}</ul></section>'
                         for province, links in sorted(listings.items()))
     write('', 'First Nations drinking water advisories by community', overview, f'<p>{SCOPE}</p><form id="isc-filter" hidden><label for="isc-query">Find a community or water system</label>'
           f'<input type="search" id="isc-query" placeholder="Try Abegweit or Cape Croker"><p id="isc-count" role="status"></p></form>'
+          f'<nav id="isc-provinces" class="history-links" aria-label="Jump to a province">{jumps}</nav>'
           f'<div id="isc-list">{directory}</div><script type="module" src="../isc-filter.mjs"></script>')
     sitemap.write(stage / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
     featured = ''.join(f'<li><a href="./isc/{code}/">{escape(groups[code][0]["community"])}</a></li>' for code in EXAMPLES if code in groups)

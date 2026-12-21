@@ -122,6 +122,31 @@ class BuildTests(unittest.TestCase):
         for slug in ('quebec','northwest-territories','british-columbia'):
             self.assertIn('/waternotice/'+slug+'/',(root/'sitemap.xml').read_text())
 
+    def test_all_generated_titles_and_province_links(self):
+        build(self.root)
+        stage = self.root / 'dist'
+        titles = [re.search(r'<title>(.*?)</title>', file.read_text()).group(1).casefold()
+                  for file in stage.rglob('*.html')]
+        self.assertEqual(len(titles), len(set(titles)))
+        directory = (stage/'isc/index.html').read_text()
+        records = json.loads((stage/'data/isc.json').read_text())['records']
+        by_code = {r['community_id']: r['province'] for r in records}
+        for code, province in by_code.items():
+            detail = (stage/'isc'/code/'index.html').read_text()
+            self.assertIn(f'id="province-{province}"', directory)
+            self.assertIn(f'href="../#province-{province}"', detail)
+            others = re.findall(r'href="../([0-9]+)/"', detail)
+            available = {k for k, v in by_code.items() if v == province} - {code}
+            self.assertTrue(set(others) <= available)
+            self.assertEqual(bool(others), bool(available))
+        guides = json.loads((stage/'config.json').read_text())['guides']
+        for guide in guides:
+            detail = (stage/'communities'/guide['slug']/'index.html').read_text()
+            self.assertIn('href="../">Browse all provincial community guides', detail)
+            for other in guides:
+                self.assertEqual(f'href="../{other["slug"]}/"' in detail,
+                                 other != guide and other['province'] == guide['province'])
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)
