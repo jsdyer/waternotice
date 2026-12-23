@@ -120,6 +120,37 @@ def main():
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
         page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    page.locator('#query').fill('Langley')
+    page.locator('#regional-matches a').first.click()
+    page.locator('#authority-1 a[href="#bc-snapshot-fraser"]').click()
+    page.wait_for_selector('[data-area=fraser]:visible')
+    assert page.input_value('#bc-area')=='fraser'
+    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
+    page.locator('#query').fill('Hemlock Valley')
+    page.locator('#regional-matches a').first.click()
+    assert page.locator('.bc-event:target').count()==1
+    assert '26 days elapsed' in page.locator('.bc-event:target').inner_text()
+    for width in (320, 1280):
+        page.set_viewport_size({'width':width,'height':812})
+        for area, total in [('all','862'), ('fraser','10'), ('interior','604'), ('coastal','71')]:
+            page.select_option('#bc-area', area)
+            assert page.locator('[data-area]:visible').count()==1
+            assert page.locator('[data-area]:visible tbody tr:first-child td:last-child').inner_text()==total
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.fill('#event-filter','Hemlock Valley')
+        assert page.locator('.bc-event:visible').count()==3
+        page.fill('#event-filter','1990')
+        assert 'No match' in page.inner_text('#event-count')
+        page.fill('#event-filter','Sumas 2021')
+        assert 'December 9' in page.locator('.bc-event:visible').inner_text()
+        page.fill('#event-filter','')
+        assert page.locator('#bc-fiscal-fnha + table tbody tr').count()==5
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.select_option('#bc-area', 'all')
+    page.evaluate('window.scrollTo(0,0)')
+    page.screenshot(path=str(screenshots/'bc-wide.png'))
+    page.set_viewport_size({'width':375,'height':950})
+    page.screenshot(path=str(screenshots/'bc-phone.png'))
     assert not errors,errors;browser.close()
   finally:server.shutdown()
 if __name__=='__main__':main()

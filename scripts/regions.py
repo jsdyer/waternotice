@@ -4,15 +4,18 @@ from html import escape as h
 import json
 import xml.etree.ElementTree as ET
 
+import bc_events
+import bc_fiscal
+import bc_snapshot
 from quebec import INDEX
 from search_metadata import add_search_metadata
 
 BC = [
  ('Fraser Health','Langley, Surrey, Burnaby, Abbotsford and the Fraser Valley','https://www.fraserhealth.ca/health-topics-a-to-z/drinking-water/drinking-water-advisories'),
- ('Vancouver Coastal Health','Vancouver, Richmond, North Shore and coastal communities','https://www.vch.ca/en/health-topics/health-protection-permits-and-licensing'),
- ('Island Health','Victoria, Nanaimo, Vancouver Island and nearby islands','https://www.islandhealth.ca/learn-about-health/drinking-water'),
- ('Interior Health','Kelowna, Kamloops, the Okanagan and Kootenays','https://www.interiorhealth.ca/health-and-wellness/environmental-health-and-hazards/drinking-water'),
- ('Northern Health','Prince George, Terrace and northern communities','https://www.northernhealth.ca/services/environmental-health/drinking-water/water-sampling-and-results'),
+ ('Vancouver Coastal Health','Vancouver, Richmond, North Shore and coastal communities','https://www.vch.ca/en/health-topics/drinking-water'),
+ ('Island Health','Victoria, Nanaimo, Vancouver Island and nearby islands','https://inspections.myhealthdepartment.com/island-health/public-notices'),
+ ('Interior Health','Kelowna, Kamloops, the Okanagan and Kootenays','https://drinkingwaterforeveryone.ca/advisorymap'),
+ ('Northern Health','Prince George, Terrace and northern communities','https://www.northernhealth.ca/services/environmental-health/drinking-water/advisories-and-notifications'),
  ('First Nations Health Authority','Monthly summaries for selected First Nations systems across BC','https://fnha.ca/services-and-support/access-and-support/environmental-health/drinking-water-advisories/')
 ]
 
@@ -36,15 +39,17 @@ def generate(stage,tool):
     ET.register_namespace('',ns[1:-1])
     suggestions=[]
 
-    def publish(slug,title,description,placeholder,body):
+    def publish(slug,title,description,placeholder,body,*,before_filter="",assets="",filter_label="Filter these entries"):
         route=tool['url']+slug+'/'
+        commitment = ('<p data-coolcode-commitments><small>No CoolCode account · No ads · '
+                      '<a href="/about/#our-commitments">How CoolCode works</a></small></p>') if slug=='british-columbia' else ''
         page=f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{h(title)} · Water Notice</title><meta name="description" content="{h(description)}">
-<link rel="stylesheet" href="../style.css"><script type="module" src="../regional.mjs"></script></head>
+<link rel="stylesheet" href="../style.css"><script type="module" src="../regional.mjs"></script>{assets}</head>
 <body data-tool-id="waternotice"><header><a href="../">Water Notice</a><a href="/waternotice/isc/">ISC long-term advisories</a></header>
-<main class="regional"><h1>{h(title)}</h1><p>{h(description)}</p>
+<main class="regional"><h1>{h(title)}</h1><p>{h(description)}</p>{commitment}
 <p class="notice"><strong>Check your supplier or local authority for instructions today.</strong> A past lift, a zero or a missing result cannot establish that your water is safe.</p>
-<div id="regional-filter" hidden><label>Filter these entries <input id="place" type="search" placeholder="{h(placeholder)}"></label> <span id="matches" role="status"></span></div>
+{before_filter}<div id="regional-filter" hidden><label>{h(filter_label)} <input id="place" type="search" placeholder="{h(placeholder)}"></label> <span id="matches" role="status"></span></div>
 {body}<p><a href="../">Return to Water Notice and other Canadian sources</a></p></main></body></html>'''
         folder=stage/slug
         folder.mkdir()
@@ -89,13 +94,30 @@ def generate(stage,tool):
         <div class="measure"><strong>{days} elapsed days</strong>{chart(days,peak)}</div></article>'''
     publish('northwest-territories','Northwest Territories drinking water advisory history','Compare durations for 21 past advisories with published lifting dates, selected from 2020 through October 2026. This historical selection is reviewed separately from daily lists.','Try Hay River or 2026',body)
 
-    body='''<p>Examples help identify the authority. Confirm the supplier serving your address.
-    <a href="https://www.healthlinkbc.ca/health-library/public-health-alerts">HealthLink BC lists regional contacts</a>.
-    For First Nations systems, check with Chief and Council or the local environmental health officer. FNHA monthly summaries omit leased land and cover systems with at least five connections or smaller systems serving public facilities.</p>'''
+    suggestions.append(['BC British Columbia advisory history', 'BC · advisory history by health authority',
+                        'british-columbia/#bc-snapshot'])
+    suggestions.append(['BC FNHA First Nations Health Authority', 'FNHA · yearly advisories issued and resolved',
+                        'british-columbia/#bc-fiscal-fnha'])
+    overview = f'''<nav class="bc-jumps" aria-label="Explore British Columbia">
+    <a href="#authorities">Find your authority</a><a href="#bc-snapshot">March 31 counts</a>
+    <a href="#bc-fiscal">Issued and resolved</a><a href="#bc-events">Past notices</a></nav>
+    <p class="bc-edition">Reviewed December 23, 2026 · Filters stay in this browser</p>
+    {bc_snapshot.render()}{bc_fiscal.render()}{bc_events.render(suggestions)}
+    <h2 id="authorities">Find your health authority</h2>
+    <p>These examples help identify the authority. Confirm which supplier serves your address.
+    <a href="https://www2.gov.bc.ca/gov/content/environment/air-land-water/water/drinking-water/drinking-water-quality/health-authority-contacts">BC health authority contacts</a></p>
+    <p>For First Nations systems, check with Chief and Council or the local environmental health officer.
+    FNHA monthly summaries omit leased land and cover systems with at least five connections or smaller systems serving public facilities.</p>'''
+    charts = {name: 'bc-snapshot-'+slug for slug,name in bc_snapshot.AREAS}
+    body = ''
     for i,(name,area,url) in enumerate(BC):
         key='authority-'+str(i+1)
         suggestions.append(['British Columbia BC '+name+' '+area,name+' · official BC source','british-columbia/#'+key])
-        body+=f'<article class="regional-row" id="{key}"><h2><a href="{url}">{name} ↗</a></h2><p>{area}</p></article>'
-    publish('british-columbia','British Columbia drinking water authorities','Find the regional authority or First Nations source for your area. These links open official information outside the saved notice lists.','Try Langley or Victoria',body)
+        target=charts.get(name,'bc-fiscal-fnha')
+        body+=f'<article class="regional-row" id="{key}"><h2><a href="{url}">{name} ↗</a></h2><p>{area}</p><a href="#{target}">Explore this authority’s historical counts</a></article>'
+    publish('british-columbia','BC drinking water advisory history',
+            'Compare March 31 counts across British Columbia, explore past notices and find your local water authority.',
+            'Try Langley or Victoria',body,before_filter=overview,filter_label='Find an authority by name or community',
+            assets='<link rel="stylesheet" href="../bc.css"><script type="module" src="../bc.mjs"></script>')
     (stage/'data/regions.json').write_text(json.dumps(suggestions,ensure_ascii=False))
     tree.write(stage/'sitemap.xml',encoding='utf-8',xml_declaration=True)
