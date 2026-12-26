@@ -204,9 +204,14 @@
       "id": "46d6d922644a9f3c38ea",
       "retrieved_at": "2026-12-25T15:51:35.716717+00:00",
       "count": 534
+    },
+    {
+      "id": "e26f3dc196b9e5620bef",
+      "retrieved_at": "2026-12-26T15:52:14.465407+00:00",
+      "count": 533
     }
   ],
-  "latest": "46d6d922644a9f3c38ea",
-  "checked_at": "2026-12-25T19:27:31.859559+00:00",
-  "record_count": 534
+  "latest": "e26f3dc196b9e5620bef",
+  "checked_at": "2026-12-26T15:52:14.465407+00:00",
+  "record_count": 533
 }
