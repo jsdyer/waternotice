@@ -131,7 +131,8 @@ def main():
         assert page.locator('#results article').first.get_attribute('id')==identity
         assert '0124d1454392af5377f4' in page.url
         page.fill('#query','Grates')
-        assert '#notice-' not in page.url
+        page.wait_for_url(lambda url:'#notice-' not in url and 'q=Grates&' in url)
+        assert not page.locator('.selected-notice').count()
     page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
     page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
     page.set_viewport_size({'width':320,'height':780})
@@ -146,6 +147,10 @@ def main():
         page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
     page.locator('#query').fill('Langley')
     page.locator('#regional-matches a').first.click()
+    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/british-columbia/')
+    page.fill('#place','Langley')
+    assert page.locator('#place').bounding_box()['y'] < 650
+    assert page.locator('#authority-1 h2').bounding_box()['y'] < 741
     page.locator('#authority-1 a[href="#bc-snapshot-fraser"]').click()
     page.wait_for_selector('[data-area=fraser]:visible')
     assert page.input_value('#bc-area')=='fraser'

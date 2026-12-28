@@ -147,6 +147,11 @@ async function start(){
   const input=$('query'), submit=$('search-form').querySelector('button');
   let edited=input.value!==input.defaultValue;
   if(!edited && p.has('q'))input.value=p.get('q');
+  function forgetNotice(){
+    edited=true;
+    if(location.hash.startsWith('#notice-'))history.replaceState(null,'',location.pathname+location.search);
+  }
+  $('search-form').addEventListener('input',forgetNotice,true);
   input.oninput=()=>{edited=true};
   $('search-form').onsubmit=e=>e.preventDefault();
   if(!$('state').value && ['listed','lifted'].includes(p.get('state')))$('state').value=p.get('state');
@@ -170,10 +175,6 @@ async function start(){
     }
   }
   $('search-form').onsubmit=e=>{e.preventDefault();render();showResults()};
-  function forgetNotice(){
-    if(location.hash.startsWith('#notice-'))history.replaceState(null,'',location.pathname+location.search);
-  }
-  $('search-form').addEventListener('input',forgetNotice,true);
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;
   $('capture').onchange=()=>load($('capture').value);
@@ -212,7 +213,7 @@ async function start(){
   };
   get('regions').then(rows=>{regional=rows;showRegional($('query').value,$('province').value)}).catch(()=>{});
   await load(period);
-  if(!edited && location.hash.startsWith('#notice-') && current){
+  if(!edited && document.activeElement===document.body && location.hash.startsWith('#notice-') && current){
     const chosen=document.getElementById(location.hash.slice(1));
     if(chosen){
       chosen.focus({preventScroll:true});

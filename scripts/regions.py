@@ -98,14 +98,15 @@ def generate(stage,tool):
                         'british-columbia/#bc-snapshot'])
     suggestions.append(['BC FNHA First Nations Health Authority', 'FNHA · yearly advisories issued and resolved',
                         'british-columbia/#bc-fiscal-fnha'])
-    overview = f'''<nav class="bc-jumps" aria-label="Explore British Columbia">
+    overview = '''<nav class="bc-jumps" aria-label="Explore British Columbia">
     <a href="#authorities">Find your authority</a><a href="#bc-snapshot">March 31 counts</a>
     <a href="#bc-fiscal">Issued and resolved</a><a href="#bc-events">Past notices</a></nav>
-    <p class="bc-edition">Reviewed December 23, 2026 · Filters stay in this browser</p>
-    {bc_snapshot.render()}{bc_fiscal.render()}{bc_events.render(suggestions)}
     <h2 id="authorities">Find your health authority</h2>
-    <p>These examples help identify the authority. Confirm which supplier serves your address.
-    <a href="https://www2.gov.bc.ca/gov/content/environment/air-land-water/water/drinking-water/drinking-water-quality/health-authority-contacts">BC health authority contacts</a></p>
+    <p>Check which supplier serves your address. These are examples.</p>'''
+    history = f'''    <p class="bc-edition">Reviewed December 23, 2026 · Filters stay in this browser</p>
+    {bc_snapshot.render()}{bc_fiscal.render()}{bc_events.render(suggestions)}
+    '''
+    contacts = '''<p><a href="https://www2.gov.bc.ca/gov/content/environment/air-land-water/water/drinking-water/drinking-water-quality/health-authority-contacts">BC health authority contacts</a></p>
     <p>For First Nations systems, check with Chief and Council or the local environmental health officer.
     FNHA monthly summaries omit leased land and cover systems with at least five connections or smaller systems serving public facilities.</p>'''
     charts = {name: 'bc-snapshot-'+slug for slug,name in bc_snapshot.AREAS}
@@ -117,7 +118,7 @@ def generate(stage,tool):
         body+=f'<article class="regional-row" id="{key}"><h2><a href="{url}">{name} ↗</a></h2><p>{area}</p><a href="#{target}">Explore this authority’s historical counts</a></article>'
     publish('british-columbia','BC drinking water advisory history',
             'Compare March 31 counts across British Columbia, explore past notices and find your local water authority.',
-            'Try Langley or Victoria',body,before_filter=overview,filter_label='Find an authority by name or community',
-            assets='<link rel="stylesheet" href="../bc.css"><script type="module" src="../bc.mjs"></script>')
+            'Try Langley or Victoria',body+contacts+history,before_filter=overview,filter_label='Community or authority',
+            assets='<link rel="stylesheet" href="../bc.css?v=places"><script type="module" src="../bc.mjs"></script>')
     (stage/'data/regions.json').write_text(json.dumps(suggestions,ensure_ascii=False))
     tree.write(stage/'sitemap.xml',encoding='utf-8',xml_declaration=True)

@@ -61,3 +61,23 @@ tbody td:last-child{font-weight:750}
 h1+p{padding-bottom:.15rem}
 .bc-key{font-size:.92rem}
 [data-area]>h3{scroll-margin-top:12rem}
+
+/* Keep the authority lookup beside its results, ahead of the historical tables. */
+.regional h1,.regional h1+p,.regional [data-coolcode-commitments],.regional .notice{margin:0}
+.regional h1{padding-block:.85rem}
+.regional h1+p{padding-top:.25rem}
+.regional #authorities{margin:.8rem 0 .2rem}
+#authorities+p{font-size:.9rem;margin:.25rem 0 .6rem}
+.bc-jumps{margin:.7rem 0}
+#matches{margin:.35rem 0}
+.regional-row{margin:.55rem 0;padding:.85rem 1rem}
+.regional-row h2{margin:0}
+.regional-row p{margin:.4rem 0}
+@media(max-width:700px){
+  .regional h1{padding:.8rem 25% .5rem .85rem;background-size:28% auto;font-size:1.38rem}
+  .regional h1+p,.regional .notice,.regional [data-coolcode-commitments]{padding-inline:.85rem;font-size:.86rem}
+  .regional .notice{padding-block:.6rem}
+  .bc-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem}
+  .bc-jumps a{font-size:.8rem;padding:.52rem .3rem;text-align:center}
+  header{padding-block:.7rem}
+}
