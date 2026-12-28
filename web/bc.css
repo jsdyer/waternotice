@@ -67,7 +67,6 @@ h1+p{padding-bottom:.15rem}
 .regional h1{padding-block:.85rem}
 .regional h1+p{padding-top:.25rem}
 .regional #authorities{margin:.8rem 0 .2rem}
-#authorities+p{font-size:.9rem;margin:.25rem 0 .6rem}
 .bc-jumps{margin:.7rem 0}
 #matches{margin:.35rem 0}
 .regional-row{margin:.55rem 0;padding:.85rem 1rem}
@@ -78,6 +77,8 @@ h1+p{padding-bottom:.15rem}
   .regional h1+p,.regional .notice,.regional [data-coolcode-commitments]{padding-inline:.85rem;font-size:.86rem}
   .regional .notice{padding-block:.6rem}
   .bc-jumps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem}
-  .bc-jumps a{font-size:.8rem;padding:.52rem .3rem;text-align:center}
+  .bc-jumps a{font-size:.8rem;padding:.52rem .15rem;text-align:center;line-height:1.26}
+  .regional .notice{line-height:1.35}
+  .regional h1+p,.regional [data-coolcode-commitments]{line-height:1.3}
   header{padding-block:.7rem}
 }
