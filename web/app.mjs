@@ -21,6 +21,11 @@ function record(r){
   const a=el('article');a.className='record';
   const badge=el('strong',r.lifted?'Lifted '+r.lifted+' · this notice only':'Listed in this source edition');
   badge.className='flag';
+  a.id='notice-'+r.id;
+  if(location.hash==='#'+a.id){
+    a.classList.add('selected-notice');
+    a.tabIndex=-1;
+  }
   a.dataset.status=r.lifted?'lifted':'listed';
   a.append(badge,el('h3',r.name+' · '+r.province),el('p',r.title+' ('+r.kind+') · Issued '+r.issued),
     el('p',r.reason+(r.reason_code?' ('+r.reason_code+')':'')),el('p','Coverage · '+r.scope));
@@ -48,11 +53,19 @@ function record(r){
       details.append(list,el('p','History begins with our first capture. This list starts when we first saw the entry. A changed description may appear separately. Check the original sources.'));
     }catch(e){details.append(el('p',e.message))}
   };
-  a.append(link,details);return a;
+  const direct=el('a','Link to this notice');
+  direct.href='?'+new URLSearchParams({q:r.name,province:r.province,capture:r.capture})+'#'+a.id;
+  const links=el('div');
+  links.className='notice-links';
+  links.append(link,direct);
+  a.append(links,details);
+  return a;
 }
 function display(){
   const out=$('results');
-  out.replaceChildren(...shown.slice(0,limit).map(record));
+  const selected=shown.findIndex(r=>'#notice-'+r.id===location.hash);
+  const records=selected>0?[shown[selected],...shown.slice(0,selected),...shown.slice(selected+1)]:shown;
+  out.replaceChildren(...records.slice(0,limit).map(record));
   if(!shown.length)out.append(el('p','No match within these sources and filters. This does not mean your water is safe or that no advisory exists. Check your supplier and health authority.'));
   $('more').hidden=shown.length<=limit;
 }
@@ -79,6 +92,9 @@ function showRegional(query,province){
 function render(){
   if(!current)return;
   const province=$('province').value,kind=$('kind').value,query=$('query').value,state=$('state').value;
+  const applied=['capture','province','state','kind'].map(id=>$(id)).filter(field=>
+    field.value && (field.id!=='capture'||field.value!==index.latest));
+  $('applied').textContent=applied.length?' · '+applied.map(f=>f.selectedOptions[0].textContent).join(' · '):'';
   showRegional(query,province);
   shown=select(current.records,{province,kind,query,state}).sort((a,b)=>Boolean(a.lifted)-Boolean(b.lifted)||b.issued.localeCompare(a.issued)||a.name.localeCompare(b.name));
   const lifted=shown.filter(r=>r.lifted).length;
@@ -145,11 +161,24 @@ async function start(){
   choices('kind',types.map(k=>[k,kinds[k]?k+' · '+kinds[k]:k]),p.get('kind'),'All types');
   if(!edited && !p.has('q'))input.value=config.default_query;
   submit.disabled=false;
-  $('search-form').onsubmit=e=>{e.preventDefault();render();($('regional-matches').hidden?$('status'):$('regional-matches')).scrollIntoView({block:'nearest'})};
+  function showResults(){
+    const target=$('regional-matches').hidden?$('status'):$('regional-matches');
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    if(target.getBoundingClientRect().bottom>innerHeight-250 || target.getBoundingClientRect().top<0){
+      target.scrollIntoView({block:'start'});
+    }
+  }
+  $('search-form').onsubmit=e=>{e.preventDefault();render();showResults()};
+  function forgetNotice(){
+    if(location.hash.startsWith('#notice-'))history.replaceState(null,'',location.pathname+location.search);
+  }
+  $('search-form').addEventListener('input',forgetNotice,true);
   $('query').oninput=render;
   for(const id of ['province','kind','state'])$(id).onchange=render;
   $('capture').onchange=()=>load($('capture').value);
   function stepEdition(offset){
+    forgetNotice();
     const dropdown=$('capture');
     const at=index.captures.findIndex(c=>c.id===dropdown.value);
     const row=offset===0?index.captures.find(c=>c.id===index.latest):index.captures[at+offset];
@@ -161,6 +190,7 @@ async function start(){
   $('newer').onclick=()=>stepEdition(1);
   $('latest').onclick=()=>stepEdition(0);
   function reset(query='',period=index.latest,province=''){
+    forgetNotice();
     $('query').value=query;
     for(const id of ['province','kind','state'])$(id).value='';
     $('province').value=province;
@@ -168,7 +198,7 @@ async function start(){
     return load(period);
   }
   for(const b of document.querySelectorAll('[data-town]'))b.onclick=async()=>{
-    await reset(b.dataset.town,'history',b.dataset.province);($('regional-matches').hidden?$('status'):$('regional-matches')).scrollIntoView({block:'nearest'});
+    await reset(b.dataset.town,'history',b.dataset.province);showResults();
   };
   $('clear').onclick=()=>reset();
   $('more').onclick=()=>{const first=limit;limit+=18;display();$('results').children[first]?.querySelector('a')?.focus()};
@@ -182,5 +212,16 @@ async function start(){
   };
   get('regions').then(rows=>{regional=rows;showRegional($('query').value,$('province').value)}).catch(()=>{});
   await load(period);
+  if(!edited && location.hash.startsWith('#notice-') && current){
+    const chosen=document.getElementById(location.hash.slice(1));
+    if(chosen){
+      chosen.focus({preventScroll:true});
+      if(chosen.getBoundingClientRect().top>innerHeight*.45){
+        document.querySelector('.reservoir + .notice').scrollIntoView({block:'start'});
+      }
+    }else{
+      $('status').textContent='This notice was not found in the selected edition. Check the supplier directly. '+$('status').textContent;
+    }
+  }
 }
 start().catch(()=>{$('status').textContent='Could not open the saved lists. Use the official sources below.'});

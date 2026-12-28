@@ -2,7 +2,9 @@
 
 [Open the tool](https://coolcode.ca/waternotice/).
 
-Use Older and Newer beside Search period to step through saved editions with your filters intact. Latest returns to the newest saved edition. The timestamp identifies when the list was captured. Check the supplier for current instructions.
+Search a community, facility or supply. Each matching card shows the notice, issue date, coverage and source edition. **Link to this notice** opens that specific record in the saved capture with other matches for the same name. Verify current instructions with the supplier, including when nothing matches.
+
+Open **Dates, filters & more** for province and type filters, examples, CSV and sharing. Use Older and Newer beside Search period to step through saved editions with your filters intact. Latest returns to the newest saved edition. The timestamp identifies when the list was captured. Check the supplier for current instructions.
 
 <!-- coolcode:guide -->
 Try Gaspé for Québec regional counts, Hay River for past territorial lifts or Hemlock Valley for three separate BC boil advisories. Search Langley for Fraser Health. These links appear separately from the five provincial notice lists. Try Grates Cove in Newfoundland and Labrador with Do not drink selected. The non-consumption list is separate from boil notices. Try Rocky Harbour. Two notices can cover Gull Pond at once. Match the issue date before reading a lift. Search all saved editions for earlier records and check the supplier for instructions today.

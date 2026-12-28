@@ -71,7 +71,7 @@ def card(r):
         dates.append(('Lifted', r['lifted']))
     terms = ''.join(f'<dt>{label}</dt><dd>{escape(value or "Date not supplied")}</dd>' for label, value in dates)
     return (f'<article class="record" id="{escape(r["id"])}"><h3>{escape(r["system"])}</h3>'
-            f'<p>{escape(r["kind"])} · {escape(r["status"])} in the source edition</p><dl>{terms}</dl>'
+            f'<p><strong>{escape(r["status"])} in the source edition</strong> · {escape(r["kind"])}</p><dl>{terms}</dl>'
             f'<a href="#{escape(r["id"])}">Link to this advisory · {escape(r["id"])}</a></article>')
 
 
@@ -124,8 +124,8 @@ def generate(stage, tool):
         folder.mkdir(parents=True, exist_ok=True)
         page = (f'<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                 f'<title>{escape(title)} · Water Notice</title><meta name="description" content="{escape(description, quote=True)}">'
-                f'<link rel="stylesheet" href="{prefix}style.css"></head><body data-tool-id="waternotice"><header>'
-                f'<a href="{prefix}">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main><h1>{escape(title)}</h1>'
+                f'<link rel="stylesheet" href="{prefix}style.css?v=lookup"></head><body data-tool-id="waternotice"><header>'
+                f'<a href="{prefix}">Water Notice</a><a href="https://coolcode.ca/">CoolCode</a></header><main class="archive-guide"><h1>{escape(title)}</h1>'
                 f'<p>{escape(description)}</p><p class="notice">{SAFETY}</p>{body}{attribution}{related}</main></body></html>')
         (folder / 'index.html').write_text(add_search_metadata(page, dict(tool, url=route, title=title, description=description)))
         ET.SubElement(ET.SubElement(sitemap.getroot(), ns+'url'), ns+'loc').text = 'https://coolcode.ca' + route

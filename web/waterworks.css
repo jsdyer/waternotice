@@ -55,3 +55,47 @@ label[for=query]{font-size:1.14rem}
  .actions{gap:.35rem}
  .actions button{font-size:.87rem;flex:auto;padding:.35rem}
 }
+
+/* Keep the source warning beside a single place lookup. */
+header{padding-block:.6rem}
+main{padding-top:0}
+.reservoir{padding:1rem 1.3rem;background-size:auto 91%}
+.reservoir>div{max-width:68%}
+.reservoir h1{font-size:clamp(1.8rem,4vw,2.6rem)}
+.intro{margin:.3rem 0}
+.notice{padding:.65rem 1.2rem}
+.notice a{color:white}
+.search-panel{padding:.8rem 1rem .2rem;margin:0 0 .6rem}
+.lookup{grid-template-columns:minmax(0,1fr) auto;margin-bottom:.18rem}
+.lookup input{min-width:0}
+.lookup button{padding-inline:1.2rem}
+#clear{float:right;background:none;color:var(--accent);border:none;padding:.28rem .1rem .28rem .6rem;text-decoration:underline}
+#refine summary{cursor:pointer;font-weight:680;color:var(--accent);padding:.58rem 0;min-height:44px}
+#applied{font-weight:500}
+#refine .editions{clear:both}
+#refine[open]{padding-bottom:.9rem}
+#presets{margin:.9rem 0}
+#status{font-size:.92rem;margin:.5rem 0 .65rem;padding:0;border:none;font-weight:550;scroll-margin-top:1rem}
+#results .record{padding:1rem}
+#results h3{margin:.15rem 0;line-height:1.25}
+#results .record p{margin:.32rem 0}
+#results .record p:first-of-type{font-weight:720}
+#results .selected-notice{border-color:var(--accent);outline:3px solid var(--accent);outline-offset:2px;scroll-margin-top:16rem}
+.reservoir + .notice{scroll-margin-top:1rem}
+.notice-links{display:flex;gap:.35rem 1.25rem;flex-wrap:wrap;margin:.55rem 0;font-weight:650}
+#regions{padding-top:.7rem}
+@media(max-width:640px){
+  main{padding-inline:.8rem}
+  .reservoir{padding:.75rem .9rem;background-size:auto 42px}
+  .reservoir>div{max-width:none}
+  .reservoir a{font-size:.82rem}
+  .intro{font-size:.91rem;max-width:92%}
+  .notice{font-size:.84rem;padding:.55rem .85rem}
+  label[for=query]{font-size:1rem}
+  .search-panel{padding:.68rem .75rem 0}
+  #refine summary,#clear{font-size:.88rem}
+  .lookup input{padding:.48rem}
+  #results .record{padding:.85rem}
+  #status{font-size:.87rem}
+}
+@media(max-width:385px){.reservoir{background-size:auto 30px}.reservoir a{font-size:.8rem}}

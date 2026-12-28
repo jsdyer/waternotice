@@ -34,6 +34,7 @@ def main():
     slow.close()
     first=json.loads((ROOT/'dist/data/index.json').read_text())['captures'][0]['id'];page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture={first}');page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#results article').count()>0
     assert 'predates Newfoundland' in page.locator('#status').inner_text()
+    page.click('#refine summary')
     assert page.locator('#older').is_disabled()
     page.fill('#query','Candle Lake')
     page.click('#newer')
@@ -42,6 +43,7 @@ def main():
     page.reload()
     page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
     assert page.input_value('#query')=='Candle Lake'
+    if not page.locator('#refine').evaluate('n=>n.open'):page.click('#refine summary')
     page.click('#latest')
     page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
     assert page.locator('#newer').is_disabled() and page.locator('#latest').is_disabled()
@@ -52,6 +54,7 @@ def main():
     with page.expect_download()as download:page.locator('#export').click()
     assert download.value.suggested_filename.endswith('.csv');page.reload();page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')");assert page.locator('#query').input_value()=='LEAF RAPIDS'
     page.locator('#query').fill('not a real system 999');page.locator('#search-form button').first.click();assert 'does not mean your water is safe' in page.locator('#results').inner_text();page.screenshot(path=str(screenshots/'desktop.png'),full_page=True);page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if not page.locator('#refine').evaluate('n=>n.open'):page.click('#refine summary')
     page.get_by_role('button',name='Rocky Harbour, NL').click()
     page.wait_for_function("document.querySelector('#status').textContent.includes('All saved editions')")
     assert page.locator('#older').is_disabled() and page.locator('#newer').is_disabled()
@@ -68,6 +71,7 @@ def main():
     page.set_viewport_size({'width':320,'height':780})
     page.locator('main>details>summary').click()
     assert page.locator('main>details a:visible').count()==8
+    if not page.locator('#refine').evaluate('n=>n.open'):page.click('#refine summary')
     for town,province,needle in [('Fall River','NS','St. Thomas'),('Alma','NB','2026-03-27')]:
         page.get_by_role('button',name=f'{town}, {province}').click()
         page.get_by_text(needle,exact=False).first.wait_for()
@@ -111,6 +115,26 @@ def main():
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
     page.locator('#clear').click()
+    page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    for width in (390,320,1280):
+        page.set_viewport_size({'width':width,'height':844})
+        page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/?capture=0124d1454392af5377f4')
+        page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+        page.fill('#query','Grates Cove')
+        item=page.locator('#results article').first
+        assert item.locator('p').first.bounding_box()['y'] < 775
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        direct=page.locator('#results .notice-links a:last-child').last
+        identity=direct.get_attribute('href').split('#')[-1]
+        direct.click()
+        page.wait_for_selector('#results .record.selected-notice')
+        assert page.locator('#results article').first.get_attribute('id')==identity
+        assert '0124d1454392af5377f4' in page.url
+        page.fill('#query','Grates')
+        assert '#notice-' not in page.url
+    page.goto(f'http://127.0.0.1:{server.server_port}/waternotice/')
+    page.wait_for_function("document.querySelector('#status').textContent.includes('matching records')")
+    page.set_viewport_size({'width':320,'height':780})
     for query,slug in [('Montreal','quebec'),('Hay River','northwest-territories'),('Langley','british-columbia')]:
         page.locator('#query').fill(query)
         page.locator('#regional-matches a').first.click()

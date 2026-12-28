@@ -45,7 +45,7 @@ def generate(stage,tool):
                       '<a href="/about/#our-commitments">How CoolCode works</a></small></p>') if slug=='british-columbia' else ''
         page=f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{h(title)} · Water Notice</title><meta name="description" content="{h(description)}">
-<link rel="stylesheet" href="../style.css"><script type="module" src="../regional.mjs"></script>{assets}</head>
+<link rel="stylesheet" href="../style.css?v=lookup"><script type="module" src="../regional.mjs"></script>{assets}</head>
 <body data-tool-id="waternotice"><header><a href="../">Water Notice</a><a href="/waternotice/isc/">ISC long-term advisories</a></header>
 <main class="regional"><h1>{h(title)}</h1><p>{h(description)}</p>{commitment}
 <p class="notice"><strong>Check your supplier or local authority for instructions today.</strong> A past lift, a zero or a missing result cannot establish that your water is safe.</p>

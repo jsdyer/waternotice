@@ -33,3 +33,18 @@ main>details>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:
 .scale.avoid i{background:#993e20}
 #regional-filter input{max-width:100%;min-height:44px}
 #regional-matches{padding:.9rem 1rem;background:#edf6f3;border-left:4px solid #176253}
+
+/* Shared community, federal and regional record pages. */
+.archive-guide,.regional{padding-top:.9rem}
+.archive-guide h1,.regional h1{font-size:clamp(1.6rem,4vw,2.55rem);line-height:1.12;letter-spacing:-.035em;margin:0 0 .55rem}
+.archive-guide p,.regional p{margin:.55rem 0}
+.archive-guide .notice,.regional .notice{font-size:.93rem;line-height:1.42;border-color:#005f75}
+.archive-guide summary{color:var(--accent);cursor:pointer;padding:.35rem 0}
+.archive-guide h2{font-size:1.12rem;line-height:1.3;margin:.85rem 0}
+.archive-guide section{margin:.85rem 0}
+.archive-guide .record{padding:1rem;align-self:start;overflow-wrap:anywhere}
+.archive-guide .record h3{line-height:1.28;margin:.25rem 0}
+.archive-guide .record p:first-of-type{font-weight:700}
+.archive-guide .record a{display:inline-block;margin:.28rem 1rem .28rem 0}
+.archive-guide .record dl{margin:.35rem 0}
+.archive-guide .record:target,.regional-row:target,.bc-event:target{scroll-margin-top:4rem}
